@@ -12,16 +12,16 @@ import re
 import shutil
 from pptx import Presentation
 
-SOURCE = "Group 6 SEFS Progress v10.pptx"
+SOURCE = "Group 6 SEFS Progress v11.pptx"
 # The summary carries the same version number as the full deck it is built from.
 OUT = "Group 6 SEFS Summary " + re.search(r"v\d+", SOURCE).group() + ".pptx"
 
 KEEP = [
     "SEFS: a Secure Encrypted File System",   # title
     "Introduction and objectives",
+    "Literature review",
     "Where the project stands",
     "Layered design",
-    "End-to-end flows",
     "Security goals",
     "Tampering simulation",
     "Methodology",

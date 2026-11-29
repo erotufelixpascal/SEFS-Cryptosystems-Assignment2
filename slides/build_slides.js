@@ -11,7 +11,7 @@ const pptxgen = require("pptxgenjs");
 const { applyTheme } = require("./apply_theme.js");
 
 // Bump the version number each time the deck is reissued (v4 was the previous progress review).
-const OUT = "Group 6 SEFS Progress v10.pptx";
+const OUT = "Group 6 SEFS Progress v11.pptx";
 
 const TEAM = [
   ["Pascal Felix Erotu", "MAY26/MAIDS/0056U"],
@@ -209,6 +209,51 @@ function opening() {
   });
   io.addNotes("The first five objectives come from the assignment brief (Parts 1-4). The sixth is our group's extension: a controlled experiment comparing AI-assisted and manual test generation on the finished system.");
 
+
+  // ---- literature review, gaps, what we cover ----
+  const lr = content("Literature review: what is known, the gaps, what we cover", "Overview");
+  box(lr, "", 0.6, 1.4, 4.35, 5.15, { fill: C.background2, r: 0.04 });
+  txt(lr, "What the literature says", 0.8, 1.55, 4.0, 0.35, { bold: true, color: C.text1, size: 15 });
+  const lit = [
+    ["Tool-generated tests ", "(EvoSuite, Fraser & Arcuri 2011; Randoop, Pacheco et al. 2007) reach high coverage on library code."],
+    ["With real testers, ", "tool help raised coverage but did not find more faults (Fraser et al. 2015)."],
+    ["LLM test generation ", "(Lemieux et al. 2023; Schäfer et al. 2024; Yuan et al. 2024) is judged mostly by compile rate and coverage; many generated assertions are wrong."],
+    ["Coverage is only weakly linked to fault detection ", "(Inozemtseva & Holmes 2014); seeded faults are a valid stand-in for real ones (Andrews et al. 2005; Just et al. 2014)."],
+    ["Crypto software fails mostly where systems use the primitives ", "(Lazar et al. 2014); test-vector suites such as Wycheproof check the primitives only."],
+  ];
+  txt(lr, lit.map(([b, t2], i) => [
+    { text: b, options: { bold: true, color: C.text1, bullet: true } },
+    { text: t2, options: { breakLine: i < lit.length - 1 } },
+  ]).flat(), 0.8, 2.05, 4.0, 4.4, { size: 13, psa: 9 });
+  txt(lr, "Research gap", 5.25, 1.4, 3.4, 0.35, { bold: true, color: C.accent3, size: 15 });
+  txt(lr, "What we cover", 9.15, 1.4, 3.55, 0.35, { bold: true, color: C.accent1, size: 15 });
+  const gaps = [
+    ["LLM test studies use general-purpose code, rarely security or cryptographic systems", "A cryptographic file system: authentication, round trips, chunk boundaries and tamper handling"],
+    ["Few controlled AI-vs-human comparisons under a fixed time budget; the main human study predates LLMs", "Same tester, specification and frozen code; 120-minute budget per arm; manual arm first"],
+    ["Results reported as coverage, not defects found", "20 hidden seeded faults scored in every arm, plus coverage and a McNemar test"],
+    ["False positives and human review effort rarely reported", "False positives, tester minutes and a full AI prompt/review log"],
+  ];
+  gaps.forEach(([g, w2], i) => {
+    const y = 1.85 + i * 1.18;
+    box(lr, g, 5.25, y, 3.55, 1.03, { fill: "F6E3E0", color: C.text1, size: 12, align: "left", margin: 8, r: 0.04 });
+    arrow(lr, 8.85, y + 0.515, 9.1, y + 0.515);
+    box(lr, w2, 9.15, y, 3.55, 1.03, { fill: C.accent1, color: C.background1, size: 12, align: "left", margin: 8, r: 0.04 });
+  });
+  txt(lr, "Full references in the speaker notes.", 5.25, 6.6, 7.4, 0.28, { size: 10, italic: true });
+  lr.addNotes([
+    "References:",
+    "Andrews, Briand & Labiche (2005). Is mutation an appropriate tool for testing experiments? ICSE.",
+    "Fraser & Arcuri (2011). EvoSuite: automatic test suite generation for object-oriented software. ESEC/FSE.",
+    "Fraser, Staats, McMinn, Arcuri & Padberg (2015). Does automated unit test generation really help software testers? A controlled empirical study. ACM TOSEM 24(4).",
+    "Inozemtseva & Holmes (2014). Coverage is not strongly correlated with test suite effectiveness. ICSE.",
+    "Just, Jalali, Inozemtseva, Ernst, Holmes & Fraser (2014). Are mutants a valid substitute for real faults in software testing? FSE.",
+    "Lazar, Chen, Wang & Zeldovich (2014). Why does cryptographic software fail? A case study and open problems. APSys.",
+    "Lemieux, Inala, Lahiri & Sen (2023). CodaMosa: escaping coverage plateaus in test generation with pre-trained large language models. ICSE.",
+    "Pacheco, Lahiri, Ernst & Ball (2007). Feedback-directed random test generation. ICSE.",
+    "Schäfer, Nadi, Eghbali & Tip (2024). An empirical evaluation of using large language models for automated unit test generation. IEEE TSE.",
+    "Yuan et al. (2024). Evaluating and improving ChatGPT for unit test generation. FSE.",
+    "Project Wycheproof (Google): test vectors for cryptographic libraries.",
+  ].join("\n"));
 
   // ---- methodology, step by step ----
   const me = content("Methodology: build the system, then run the experiment", "Overview");
