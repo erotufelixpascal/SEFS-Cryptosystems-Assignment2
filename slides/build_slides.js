@@ -10,8 +10,26 @@
 const pptxgen = require("pptxgenjs");
 const { applyTheme } = require("./apply_theme.js");
 
-// Bump the version number each time the deck is reissued (v4 was the previous progress review).
-const OUT = "Group 6 SEFS Progress v11.pptx";
+// Bump the version number each time the deck is reissued. Older decks stay in this folder.
+const OUT = "Group 6 SEFS Presentation v12.pptx";
+
+// The slides in the deck, in build order, by the start of each slide's title.
+// Slides whose title is not listed are skipped. Set DECK = null to build every slide.
+const DECK = [
+  "TITLE",
+  "Introduction and objectives",
+  "Literature review",
+  "Methodology",
+  "Where the project stands",
+  "Layered design",
+  "Security goals",
+  "Tampering simulation",
+  "Result: AI-assisted",
+  "Results in full",
+  "Project intent vs what we delivered",
+  "Limitations: of our solution",
+  "Conclusions",
+];
 
 const TEAM = [
   ["Pascal Felix Erotu", "MAY26/MAIDS/0056U"],
@@ -85,7 +103,10 @@ pres.defineSlideMaster({
 // ---------- helpers ----------
 let section = null;
 let slideNo = 0;
-function newSlide(master, sectionTitle) {
+// Stand-in for a skipped slide: every call on it does nothing.
+const SKIP = new Proxy(function () {}, { get: () => SKIP, set: () => true, apply: () => SKIP });
+function newSlide(master, sectionTitle, title) {
+  if (DECK && !DECK.some((k) => title.startsWith(k))) return SKIP;
   if (sectionTitle && sectionTitle !== section) {
     pres.addSection({ title: sectionTitle });
     section = sectionTitle;
@@ -105,13 +126,13 @@ function titleText(s, text, o) {
   s.addText(text, { isTextBox: true, margin: 0, bold: true, fontFace: THEME.headFontFace, align: "left", ...o });
 }
 function content(title, sectionTitle) {
-  const s = newSlide("CONTENT", sectionTitle);
+  const s = newSlide("CONTENT", sectionTitle, title);
   titleText(s, title, { x: 0.6, y: 0.35, w: 12.1, h: 0.85, fontSize: 30, color: HEX.dk1, valign: "middle" });
   return s;
 }
 // Section opener: number, title, and a short "in this section" list (no empty decoration).
 function divider(kicker, title, sectionTitle, agenda = []) {
-  const s = newSlide("SECTION", sectionTitle);
+  const s = newSlide("SECTION", sectionTitle, title);
   s.addText(kicker, { isTextBox: true, x: 0.7, y: 1.3, w: 6, h: 0.6, margin: 0, fontSize: 20, bold: true, color: HEX.accent1 });
   titleText(s, title, { x: 0.7, y: 1.9, w: 11.9, h: 1.2, fontSize: 40, color: "FFFFFF", valign: "top" });
   if (agenda.length) {
@@ -169,8 +190,8 @@ const hd = (head, detail, dsize = 12) => [
 // OPENING
 // ======================================================================
 function opening() {
-  const s = newSlide("TITLE", "Overview");
-  s.addText("CRYPTOSYSTEMS · GROUP 6 · PROGRESS UPDATE", { x: 0.7, y: 1.0, w: 11.9, h: 0.45, isTextBox: true, margin: 0, fontSize: 18, bold: true, color: HEX.accent2, charSpacing: 3 });
+  const s = newSlide("TITLE", "Overview", "TITLE");
+  s.addText("CRYPTOSYSTEMS · GROUP 6 · PROJECT PRESENTATION", { x: 0.7, y: 1.0, w: 11.9, h: 0.45, isTextBox: true, margin: 0, fontSize: 18, bold: true, color: HEX.accent2, charSpacing: 3 });
   titleText(s, "SEFS: a Secure Encrypted File System, built and verified part by part", { x: 0.7, y: 1.5, w: 11.9, h: 1.5, fontSize: 44, color: "FFFFFF", valign: "bottom" });
   s.addText("Pure Python implementation · November 2026", { isTextBox: true, x: 0.7, y: 3.15, w: 11.9, h: 0.7, margin: 0, fontSize: 22, color: "B9C6D1" });
   const th = (t2) => ({ text: t2, options: { bold: true, color: "FFFFFF", fill: { color: HEX.accent1 } } });
@@ -786,7 +807,7 @@ function limitations() {
 }
 
 function closing() {
-  const s = newSlide("TITLE", "Next steps");
+  const s = newSlide("TITLE", "Next steps", "Summary and next steps");
   titleText(s, "Summary and next steps", { x: 0.7, y: 1.5, w: 11.9, h: 1.5, fontSize: 44, color: "FFFFFF", valign: "bottom" });
   s.addText("Parts 1–3 and the extension complete; Part 4 next", { isTextBox: true, x: 0.7, y: 3.15, w: 11.9, h: 0.7, margin: 0, fontSize: 22, color: "B9C6D1" });
   const done = [
@@ -1308,6 +1329,35 @@ function extension() {
     text: t2, options: { bold: j === 0, fill: { color: i % 2 ? "FFFFFF" : HEX.lt2 } },
   })))], { x: 0.6, y: 1.35, w: 12.1, colW: [5.2, 6.9], rowH: 0.45, fontSize: 13, color: HEX.dk1, border: { type: "solid", pt: 0.5, color: "D5DCE2" }, valign: "middle", margin: [0.03, 0.1, 0.03, 0.1] });
   v.addNotes("Every item in the original project brief has a matching deliverable in the repository.");
+
+  // ---- limitations: of the solution and of the study ----
+  const lm = content("Limitations: of our solution and of our study", SEC);
+  const limCols = [
+    ["Our SEFS solution", HEX.accent3, [
+      ["Same master key and IV for every meta file", "CTR mode then reuses the keystream, so two meta files XORed leak the XOR of their contents. The brief specifies it; the fix is a fresh IV per file."],
+      ["Plaintext masterlist", "File names are visible to anyone with folder access; contents stay encrypted."],
+      ["master.key stored unprotected", "Whoever can read it can open every meta file."],
+      ["Whole file re-encrypted on every write", "Simple and safe, but slower as files grow."],
+      ["Not yet tested against another group", "Part 4 interoperability is still to do."],
+    ]],
+    ["Our study and test suites", HEX.accent4, [
+      ["Small study", "One tester, one AI run, 20 faults: the result does not generalise on its own."],
+      ["Beginner tester, estimated times", "No IT background; sessions not timed; manual arm 40 min over budget."],
+      ["AI arm deviations", "Isolated Claude agent instead of the planned chat; review as one group walkthrough."],
+      ["AI help in the set-up", "Fault locations AI-suggested, fault M01 AI-written."],
+      ["Uneven volume and gaps", "8 vs 340 tests; 6 subtle faults escaped every suite."],
+    ]],
+  ];
+  limCols.forEach(([h, col, items], c) => {
+    const x = 0.6 + c * 6.15;
+    box(lm, h, x, 1.4, 5.95, 0.5, { fill: col, color: C.background1, bold: true, size: 16, r: 0.04 });
+    box(lm, "", x, 1.95, 5.95, 4.75, { fill: C.background2, r: 0.04 });
+    txt(lm, items.map(([b, t2], i) => [
+      { text: b, options: { bold: true, color: C.text1, fontSize: 15, breakLine: true } },
+      { text: t2, options: { breakLine: i < items.length - 1 } },
+    ]).flat(), x + 0.25, 2.12, 5.45, 4.5, { size: 13.5, psa: 7 });
+  });
+  lm.addNotes("Left: weaknesses of the system we built. The keystream reuse is the most important: the code follows the brief as written, and we report the weakness instead of silently changing the format. Right: limits of the experiment, so the 70% vs 25% result is read for this setting only.");
 
   // ---- threats to validity ----
   const t = content("How far the result can be trusted", SEC);
