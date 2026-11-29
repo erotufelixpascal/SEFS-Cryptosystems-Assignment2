@@ -31,3 +31,6 @@ demo_part3/
 demo_part1/
 mutants/FAULT_INDEX.txt
 mutants/*.csv
+
+# Office lock files (created while a file is open)
+~$*
