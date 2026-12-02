@@ -11,7 +11,7 @@ const pptxgen = require("pptxgenjs");
 const { applyTheme } = require("./apply_theme.js");
 
 // Bump the version number each time the deck is reissued. Older decks stay in this folder.
-const OUT = "Group 6 SEFS Presentation v13.pptx";
+const OUT = "Group 6 SEFS Presentation v14.pptx";
 
 // The slides in the deck, in build order, by the start of each slide's title.
 // Slides whose title is not listed are skipped. Set DECK = null to build every slide.
@@ -20,9 +20,9 @@ const DECK = [
   "Introduction and objectives",
   "Literature review",
   "Methodology",
-  "Where the project stands",
   "Layered design",
   "Security goals",
+  "Cryptographic choices and why",
   "Tampering simulation",
   "Part 4: interoperability",
   "Result: AI-assisted",
@@ -1449,11 +1449,11 @@ async function build() {
   opening();
   architecture();
   securityGoals();
+  decisions();
   if (DONE.part1) part1();
   if (DONE.part2) part2();
   if (DONE.part3) part3();
   part4();
-  decisions();
   testing();
   limitations();
   if (DONE.extension) extension();
