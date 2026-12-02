@@ -2,7 +2,8 @@
 
 | File | What it is |
 |---|---|
-| `Group 6 SEFS Presentation v12.pptx` | **The deck (13 slides).** Title, introduction and objectives, literature review, methodology, status, layered design, security goals (CIA), tampering simulation, result, full results, intent vs delivered, limitations (of SEFS and of the study), conclusions |
+| `Group 6 SEFS Presentation v13.pptx` | **The deck (13 slides).** Title, introduction and objectives, literature review, methodology, status, layered design, security goals (CIA), tampering simulation, Part 4 interoperability with Group 3 (in progress), result, full results, limitations (of SEFS and of the study), conclusions |
+| `Group 6 SEFS Presentation v12.pptx` | Earlier deck: had intent vs delivered instead of Part 4 |
 | `Group 6 SEFS Progress v11.pptx` | Earlier full deck (46 slides): introduction and objectives, literature review and research gaps, methodology, full system design and flow, Parts 1–3, security goals (CIA), extension experiment, full results table (from analysis/results.md) and conclusions. Built without layout placeholders or theme colours, so it displays the same in PowerPoint, WPS Office and previews |
 | `Group 6 SEFS Progress v10.pptx` | Earlier deck: methodology moved after the introduction, threats and intent slides |
 | `Group 6 SEFS Progress v9.pptx` | Earlier deck: first version with introduction, methodology (inside the extension section) and full results |
@@ -23,7 +24,7 @@ From v12 on there is one deck. Versions up to v11 had a full Progress deck and a
 
 1. In `build_slides.js`, set the part's flag in `DONE` to `true` .
 2. Update that part's line in `STATUS` (state `"done"` and its detail text).
-3. Bump the version in `OUT` (for example `v13`), so earlier decks are kept, never overwritten.
+3. Bump the version in `OUT` (for example `v14`), so earlier decks are kept, never overwritten.
 4. Rebuild from this folder:
 
    ```
@@ -31,6 +32,6 @@ From v12 on there is one deck. Versions up to v11 had a full Progress deck and a
    node build_slides.js
    ```
 
-The status slide, test chart and "Next steps" list update automatically from the `DONE` flags. Slides for Part 4 have not been written yet.
+The status slide, test chart and "Next steps" list update automatically from the `DONE` flags. Part 4 has a progress slide; update `part4()` when the exchange with Group 3 is finished.
 
 Edits made directly in PowerPoint are lost on the next rebuild, so make lasting changes in `build_slides.js`.

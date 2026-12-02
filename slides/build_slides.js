@@ -4,14 +4,14 @@
 //   1. Flip the part's flag in DONE below (e.g. part3: true).
 //   2. Update its line in STATUS (status text + detail).
 //   3. Rebuild. Slides for a part only appear once its flag is true.
-//   Slides for Part 4 and the extension have not been written yet: add a
+//   Part 4 has a progress slide (part4()); update it when the exchange with Group 3 is done. To add a
 //   function like part3() and call it from build() behind its flag.
 
 const pptxgen = require("pptxgenjs");
 const { applyTheme } = require("./apply_theme.js");
 
 // Bump the version number each time the deck is reissued. Older decks stay in this folder.
-const OUT = "Group 6 SEFS Presentation v12.pptx";
+const OUT = "Group 6 SEFS Presentation v13.pptx";
 
 // The slides in the deck, in build order, by the start of each slide's title.
 // Slides whose title is not listed are skipped. Set DECK = null to build every slide.
@@ -24,9 +24,9 @@ const DECK = [
   "Layered design",
   "Security goals",
   "Tampering simulation",
+  "Part 4: interoperability",
   "Result: AI-assisted",
   "Results in full",
-  "Project intent vs what we delivered",
   "Limitations: of our solution",
   "Conclusions",
 ];
@@ -49,7 +49,7 @@ const STATUS = [
   { part: "Part 1 · User authentication", marks: "20 marks", state: "done", detail: "5 functions · salted PBKDF2 · demo 13/13 recorded in logs/" },
   { part: "Part 2 · Simplified SEFS", marks: "30 marks", state: "done", detail: "9 functions · demo 15/15 recorded in logs/" },
   { part: "Part 3 · Full multi-chunk SEFS", marks: "45 marks", state: "done", detail: "chunk chains · demo 24/24 recorded in logs/" },
-  { part: "Part 4 · Interoperability", marks: "5 marks", state: "progress", detail: "Next: exchange files with a partner group" },
+  { part: "Part 4 · Interoperability", marks: "5 marks", state: "progress", detail: "Partner: Group 3 · our side ready (self-check 8/8) · awaiting theirs" },
   { part: "Extension · AI vs manual tests", marks: "+25 marks", state: "done", detail: "AI 14/20 vs manual 5/20 seeded faults (p = 0.004)" },
 ];
 
@@ -217,7 +217,7 @@ function opening() {
     ["Keep file contents confidential", "AES-128-CTR encryption with per-user keys (Parts 2–3)"],
     ["Detect any tampering", "HMAC on every chunk and a digest of every meta file (Parts 2–3)"],
     ["Handle files of any size", "Linked chains of 1,024-byte chunks with safe partial writes (Part 3)"],
-    ["Interoperate", "Exchange files with a partner group (Part 4, next)"],
+    ["Interoperate", "Exchange files with partner Group 3 (Part 4, in progress)"],
     ["Answer a research question", "Does AI-assisted test generation find more defects than manual tests in a fixed time? (Extension)"],
   ];
   objs.forEach(([h, t2], i) => {
@@ -332,7 +332,7 @@ function opening() {
   txt(t, "assignment parts completed", 0.6, 2.65, 3.3, 0.4, { size: 14 });
   txt(t, "52/52", 0.6, 3.55, 3.3, 1.1, { size: 60, bold: true, color: C.accent1, font: THEME.headFontFace });
   txt(t, "demo checks as expected across Parts 1–3", 0.6, 4.65, 3.3, 0.7, { size: 14 });
-  const pill = { done: ["Complete", C.accent5], progress: ["Next", C.accent2], todo: ["Not started", "8A99A6"] };
+  const pill = { done: ["Complete", C.accent5], progress: ["In progress", C.accent2], todo: ["Not started", "8A99A6"] };
   STATUS.forEach((r, i) => {
     const y = 1.5 + i * 1.03;
     box(t, "", 4.3, y, 8.4, 0.88, { fill: C.background2 });
@@ -343,7 +343,7 @@ function opening() {
     const [label, color] = pill[r.state];
     box(t, label, 10.75, y + 0.22, 1.7, 0.44, { fill: color, color: C.background1, bold: true, size: 13, r: 0.22 });
   });
-  t.addNotes("Parts 1 to 3 are implemented and tested. Part 2 and Part 3 demonstrations are recorded in logs/ (part_2_log and part_3_log, .txt and .csv). Part 4 is the next milestone; this deck is updated each time a part is finished.");
+  t.addNotes("Parts 1 to 3 are implemented and tested. Part 2 and Part 3 demonstrations are recorded in logs/ (part_2_log and part_3_log, .txt and .csv). Part 4 is in progress with Group 3: our package is ready and self-checked; this deck is updated each time a part is finished.");
 }
 
 // ======================================================================
@@ -818,13 +818,52 @@ function closing() {
   if (DONE.extension) done.push("Extension: AI-assisted tests caught 70% of seeded faults vs 25% manual");
   const next = [];
   if (!DONE.part3) next.push("Part 3: complete, demonstrate and log multi-chunk files");
-  if (!DONE.part4) next.push("Part 4: exchange files with a partner group (Q9)");
+  if (!DONE.part4) next.push("Part 4: finish the file exchange with Group 3");
   if (!DONE.extension) next.push("Extension: run the AI vs manual testing experiment");
   txt(s, "Achieved", 0.7, 4.2, 5.8, 0.4, { bold: true, color: HEX.accent1, size: 18 });
   txt(s, done.map((d, i) => ({ text: d, options: { bullet: true, breakLine: i < done.length - 1 } })), 0.7, 4.7, 5.9, 2.2, { size: 15, color: "D6DEE5", psa: 6 });
   txt(s, "Next", 6.95, 4.2, 5.7, 0.4, { bold: true, color: HEX.accent2, size: 18 });
   txt(s, next.map((d, i) => ({ text: d, options: { bullet: true, breakLine: i < next.length - 1 } })), 6.95, 4.7, 5.7, 2.2, { size: 15, color: "D6DEE5", psa: 6 });
   s.addNotes("Close on what is proven so far and what comes next. This slide's 'Next' list updates automatically from the DONE flags in build_slides.js.");
+}
+
+// ======================================================================
+// PART 4: INTEROPERABILITY (in progress with Group 3)
+// ======================================================================
+function part4() {
+  const s = content("Part 4: interoperability with Group 3, in progress", "Part 4");
+  // exchange diagram: two implementations, one package each way
+  box(s, hd("Group 6", "our SEFS (Python)", 12), 0.6, 1.5, 1.9, 2.55, { fill: C.accent1, color: C.background1, size: 16 });
+  box(s, hd("Group 3", "their SEFS", 12), 6.4, 1.5, 1.9, 2.55, { fill: C.accent4, color: C.background1, size: 16 });
+  box(s, hd("Our package", "ready: Group 3 decrypts it with their code", 11), 2.85, 1.5, 3.2, 0.85, { fill: C.background2, size: 14 });
+  arrow(s, 2.55, 2.55, 6.35, 2.55, HEX.accent1);
+  box(s, hd("Group 3's package", "awaited: we decrypt it with our code", 11), 2.85, 2.95, 3.2, 0.85, { fill: "FBEFD9", size: 14 });
+  arrow(s, 6.35, 3.95, 2.55, 3.95, HEX.accent2);
+  txt(s, "Each package: passwd · throwaway master.key · masterlist · *.meta · chunks/ · original plaintexts", 0.6, 4.3, 7.7, 0.4, { size: 11.5, italic: true });
+  // test files
+  const H = (t2) => ({ text: t2, options: { bold: true, color: C.background1, fill: { color: C.text1 } } });
+  const files = [["empty", "0 B", "1"], ["small", "100 B", "1"], ["exact", "1,024 B", "1"], ["twochunk", "1,025 B", "2"], ["multi", "3,000 B", "3"], ["binary", "2,000 B", "2"]];
+  s.addTable([[H("Test file"), H("Size"), H("Chunks")], ...files.map((r, i) => r.map((c, j) => ({ text: c, options: { fontFace: j === 0 ? "Courier New" : undefined, fill: { color: i % 2 ? "FFFFFF" : HEX.lt2 } } })))],
+    { x: 0.6, y: 4.95, w: 4.6, colW: [1.9, 1.5, 1.2], rowH: 0.24, fontSize: 11, color: HEX.dk1, border: { type: "solid", pt: 0.5, color: "D5DCE2" }, valign: "middle", margin: [0.01, 0.08, 0.01, 0.08] });
+  txt(s, "Sizes chosen to hit every chunk boundary; the binary file contains NUL, CR, LF and Ctrl-Z bytes to catch text-mode bugs.", 5.4, 5.0, 3.0, 1.6, { size: 11, italic: true });
+  // progress steps
+  txt(s, "Progress", 8.75, 1.4, 3.9, 0.35, { bold: true, color: C.text1, size: 16 });
+  const steps = [
+    ["Partner chosen: Group 3", "done"],
+    ["Format shared (FILE_FORMAT.md)", "done"],
+    ["Our package built: 6 files, throwaway key", "done"],
+    ["Self-check 8/8; a flipped bit is caught", "done"],
+    ["Group 3 checks our files", "wait"],
+    ["We check their files (tools/interop.py)", "wait"],
+    ["Results logged both ways", "wait"],
+  ];
+  steps.forEach(([t2, st], i) => {
+    const y = 1.85 + i * 0.66;
+    box(s, st === "done" ? "Done" : "Waiting", 8.75, y + 0.06, 1.05, 0.4, { fill: st === "done" ? C.accent5 : C.accent2, color: C.background1, bold: true, size: 11, r: 0.2 });
+    txt(s, t2, 9.95, y, 2.8, 0.55, { size: 12.5, color: C.text1, valign: "middle" });
+  });
+  txt(s, "Checks on each side: login with the other group's passwd, health check, size, byte-for-byte decrypt, and a read across the 1,024-byte boundary.", 8.75, 6.5 - 0.15, 3.95, 0.6, { size: 10.5, italic: true });
+  s.addNotes("Interoperability means each group's code reads the other group's files, so the on-disk format must match byte for byte. Our side is ready and scripted in tools/interop.py; the remaining steps depend on Group 3 sending their package and their results on ours. All results go to logs/interop_log.csv.");
 }
 
 // ======================================================================
@@ -1338,7 +1377,7 @@ function extension() {
       ["Plaintext masterlist", "File names are visible to anyone with folder access; contents stay encrypted."],
       ["master.key stored unprotected", "Whoever can read it can open every meta file."],
       ["Whole file re-encrypted on every write", "Simple and safe, but slower as files grow."],
-      ["Not yet tested against another group", "Part 4 interoperability is still to do."],
+      ["Not yet confirmed with another group", "Exchange with Group 3 under way; our side is ready, theirs not yet received."],
     ]],
     ["Our study and test suites", HEX.accent4, [
       ["Small study", "One tester, one AI run, 20 faults: the result does not generalise on its own."],
@@ -1413,6 +1452,7 @@ async function build() {
   if (DONE.part1) part1();
   if (DONE.part2) part2();
   if (DONE.part3) part3();
+  part4();
   decisions();
   testing();
   limitations();
