@@ -11,7 +11,7 @@ const pptxgen = require("pptxgenjs");
 const { applyTheme } = require("./apply_theme.js");
 
 // Bump the version number each time the deck is reissued. Older decks stay in this folder.
-const OUT = "Group 6 SEFS Presentation v14.pptx";
+const OUT = "Group 6 SEFS Presentation v15.pptx";
 
 // The slides in the deck, in build order, by the start of each slide's title.
 // Slides whose title is not listed are skipped. Set DECK = null to build every slide.
@@ -1373,28 +1373,27 @@ function extension() {
   const lm = content("Limitations: of our solution and of our study", SEC);
   const limCols = [
     ["Our SEFS solution", HEX.accent3, [
-      ["Same master key and IV for every meta file", "CTR mode then reuses the keystream, so two meta files XORed leak the XOR of their contents. The brief specifies it; the fix is a fresh IV per file."],
-      ["Plaintext masterlist", "File names are visible to anyone with folder access; contents stay encrypted."],
-      ["master.key stored unprotected", "Whoever can read it can open every meta file."],
-      ["Whole file re-encrypted on every write", "Simple and safe, but slower as files grow."],
-      ["Not yet confirmed with another group", "Exchange with Group 3 under way; our side is ready, theirs not yet received."],
+      ["Same master key and IV for every meta file", "In CTR mode this reuses the keystream: XORing two meta files leaks the XOR of their contents. The brief specifies it; the fix is a fresh IV per meta file."],
+      ["master.key stored unprotected", "Anyone who can read it can open every meta file and so every chunk key. A real system would derive it from a password or use a key manager."],
+      ["Plaintext masterlist", "File names are visible to anyone with access to the folder; the contents stay encrypted."],
     ]],
-    ["Our study and test suites", HEX.accent4, [
-      ["Small study", "One tester, one AI run, 20 faults: the result does not generalise on its own."],
-      ["Beginner tester, estimated times", "No IT background; sessions not timed; manual arm 40 min over budget."],
-      ["AI arm deviations", "Isolated Claude agent instead of the planned chat; review as one group walkthrough."],
-      ["AI help in the set-up", "Fault locations AI-suggested, fault M01 AI-written."],
-      ["Uneven volume and gaps", "8 vs 340 tests; 6 subtle faults escaped every suite."],
+    ["Our study", HEX.accent4, [
+      ["Small study", "One tester, one AI run, 20 seeded faults. The result holds for this setting and needs repeating before it generalises."],
+      ["Beginner tester, estimated times", "Daniel had no IT background, so the manual arm is a beginner's. No session was timed, and the manual arm ran 40 minutes over budget."],
+      ["AI tests reviewed as a group", "The brief asks for each generated test to be validated; we did it in one 45-minute walkthrough, not test by test."],
     ]],
   ];
   limCols.forEach(([h, col, items], c) => {
     const x = 0.6 + c * 6.15;
-    box(lm, h, x, 1.4, 5.95, 0.5, { fill: col, color: C.background1, bold: true, size: 16, r: 0.04 });
-    box(lm, "", x, 1.95, 5.95, 4.75, { fill: C.background2, r: 0.04 });
-    txt(lm, items.map(([b, t2], i) => [
-      { text: b, options: { bold: true, color: C.text1, fontSize: 15, breakLine: true } },
-      { text: t2, options: { breakLine: i < items.length - 1 } },
-    ]).flat(), x + 0.25, 2.12, 5.45, 4.5, { size: 13.5, psa: 7 });
+    box(lm, h, x, 1.4, 5.95, 0.55, { fill: col, color: C.background1, bold: true, size: 17, r: 0.04 });
+    items.forEach(([b, t2], k) => {
+      const y = 2.1 + k * 1.55;
+      box(lm, "", x, y, 5.95, 1.4, { fill: C.background2, r: 0.04 });
+      txt(lm, [
+        { text: b, options: { bold: true, color: C.text1, fontSize: 16, breakLine: true } },
+        { text: t2, options: { fontSize: 13.5 } },
+      ], x + 0.25, y + 0.15, 5.45, 1.15, { psa: 4 });
+    });
   });
   lm.addNotes("Left: weaknesses of the system we built. The keystream reuse is the most important: the code follows the brief as written, and we report the weakness instead of silently changing the format. Right: limits of the experiment, so the 70% vs 25% result is read for this setting only.");
 

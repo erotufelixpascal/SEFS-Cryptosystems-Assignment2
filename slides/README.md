@@ -2,7 +2,8 @@
 
 | File | What it is |
 |---|---|
-| `Group 6 SEFS Presentation v14.pptx` | **The deck (13 slides).** Title, introduction and objectives, literature review, methodology, layered design, security goals (CIA), cryptographic choices and why, tampering simulation, Part 4 interoperability with Group 3 (in progress), result, full results, limitations (of SEFS and of the study), conclusions |
+| `Group 6 SEFS Presentation v15.pptx` | **The deck (13 slides).** Title, introduction and objectives, literature review, methodology, layered design, security goals (CIA), cryptographic choices and why, tampering simulation, Part 4 interoperability with Group 3 (in progress), result, full results, limitations (the three strongest of SEFS and of the study), conclusions |
+| `Group 6 SEFS Presentation v14.pptx` | Earlier deck: longer limitations slide (five points per side) |
 | `Group 6 SEFS Presentation v13.pptx` | Earlier deck: had the status slide instead of cryptographic choices |
 | `Group 6 SEFS Presentation v12.pptx` | Earlier deck: had intent vs delivered instead of Part 4 |
 | `Group 6 SEFS Progress v11.pptx` | Earlier full deck (46 slides): introduction and objectives, literature review and research gaps, methodology, full system design and flow, Parts 1–3, security goals (CIA), extension experiment, full results table (from analysis/results.md) and conclusions. Built without layout placeholders or theme colours, so it displays the same in PowerPoint, WPS Office and previews |
@@ -25,7 +26,7 @@ From v12 on there is one deck. Versions up to v11 had a full Progress deck and a
 
 1. In `build_slides.js`, set the part's flag in `DONE` to `true` .
 2. Update that part's line in `STATUS` (state `"done"` and its detail text).
-3. Bump the version in `OUT` (for example `v15`), so earlier decks are kept, never overwritten.
+3. Bump the version in `OUT` (for example `v16`), so earlier decks are kept, never overwritten.
 4. Rebuild from this folder:
 
    ```
