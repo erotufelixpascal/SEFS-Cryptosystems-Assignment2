@@ -152,3 +152,24 @@ exit()
 
 --- Automated Part 1 tests (from the project folder) ---
 python -m pytest tests\acceptance -v -k "register or passwd_file or validation or change_password or delete_user"
+
+
+==================================================================
+PART 4 - Interoperability with Group 3 (cmd or PowerShell)
+Guide: docs\PART4_INTEROPERABILITY.md section 2   Log: logs\interop_log.csv
+==================================================================
+
+--- 1. Build our package for Group 3 (already done; --force makes a new throwaway key) ---
+python tools\interop.py outgoing --group "Group 3" --force
+REM send: interop\group3\Group6_SEFS_interop_package_for_group3.zip  and  docs\FILE_FORMAT.md
+
+--- 2. Check Group 3's package with our code (unzip it into interop\group3\incoming first) ---
+python tools\interop.py incoming interop\group3\incoming -u THEIR_USER -p THEIR_PASSWORD --group "Group 3" --log
+
+--- 3. Same checks by hand, for the demo (inside interop\group3\incoming) ---
+python -m sefs login THEIR_USER -p THEIR_PASSWORD
+python -m sefs health -u THEIR_USER -p THEIR_PASSWORD
+python -m sefs size multi -u THEIR_USER -p THEIR_PASSWORD
+python -m sefs decrypt multi multi.out -u THEIR_USER -p THEIR_PASSWORD
+fc.exe /b originals\multi multi.out
+python -m sefs read multi 1020 10 -u THEIR_USER -p THEIR_PASSWORD

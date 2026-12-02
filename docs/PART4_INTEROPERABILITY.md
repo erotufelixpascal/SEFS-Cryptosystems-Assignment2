@@ -1,6 +1,6 @@
 # Cross-Group Interoperability (5 marks)
 
-**Format:** [FILE_FORMAT.md](FILE_FORMAT.md) · **Settings:** [`src/sefs/config.py`](../src/sefs/config.py) · **Log:** [`logs/interop_log.csv`](../logs/interop_log.csv) · **Status:** not started; needs the lecturer's answers and partner groups.
+**Format:** [FILE_FORMAT.md](FILE_FORMAT.md) · **Settings:** [`src/sefs/config.py`](../src/sefs/config.py) · **Log:** [`logs/interop_log.csv`](../logs/interop_log.csv) · **Partner:** Group 3 · **Status:** our package is built and self-checked (8/8); waiting for Group 3's package and their results on ours.
 
 ## 1. What interoperability means
 
@@ -11,7 +11,25 @@ Every group writes its own SEFS against the same lecturer-approved format, so:
 
 A single difference (padding byte, hex case, a separator, field order) makes the files unreadable to the other group. Don't finalise the format until the lecturer has answered Q1–Q9.
 
-## 2. Procedure
+## 2. With Group 3: what to do now
+
+Everything on our side is scripted in `tools/interop.py`.
+
+1. **Send our package.** It is already built:
+   `interop\group3\Group6_SEFS_interop_package_for_group3.zip`
+   It holds a throwaway `master.key`, user `group6user` / `Interop#2026`, the six test files encrypted with our SEFS, the original plaintexts, `MANIFEST.csv` (sizes and SHA-256), `README_FOR_PARTNER.md` (format and the checks to run) and `RESULTS_TEMPLATE.csv` for Group 3 to fill in. Also send them `docs/FILE_FORMAT.md`.
+   To rebuild it (makes a new throwaway key): `python tools\interop.py outgoing --group "Group 3" --force`.
+2. **Check their package.** Unzip it into `interop\group3\incoming\`, then:
+   ```powershell
+   python tools\interop.py incoming interop\group3\incoming -u THEIR_USER -p THEIR_PASSWORD --group "Group 3" --log
+   ```
+   This runs every check in Step 5 below (login, health, size, decrypt byte for byte, boundary read) and appends one row per check to `logs/interop_log.csv`. If their plaintexts are not in an `originals\` folder, add `--originals <folder>`.
+3. **Log their results on our files.** When Group 3 sends back `RESULTS_TEMPLATE.csv`, add one `outgoing` row per check to `logs/interop_log.csv`.
+4. **If something fails,** use section 4 (debugging order) to find the difference, agree a fix with Group 3, and fill in the `resolution` column.
+
+Self-test already done (not logged, because it is our own data): our checker passes 8/8 on our package, and fails health and decrypt when one bit of a chunk is flipped, so it does catch mismatches.
+
+## 3. Procedure (reference)
 
 ### Step 1: get the agreed format
 1. Read `SEFS_Lecturer_Technical_Clarifications.md`; email the lecturer about anything it doesn't settle.
@@ -74,7 +92,7 @@ date,group,direction,file_or_entry,result,mismatch,resolution
 2026-11-25,Group 3,outgoing,binary,pass,,
 ```
 
-## 3. Debugging order when something doesn't match
+## 4. Debugging order when something doesn't match
 
 Work from the outside in:
 
@@ -86,7 +104,7 @@ Work from the outside in:
 
 `tests/format/test_format_kat.py` builds each structure by hand and is the fastest place to try a suspected difference.
 
-## 4. Windows traps (already handled)
+## 5. Windows traps (already handled)
 
 | Trap | Protection |
 |---|---|
@@ -94,10 +112,11 @@ Work from the outside in:
 | Git converting line endings | `.gitattributes` `* -text` |
 | PowerShell `>` writes UTF-16 | Create test plaintexts with Python or `Set-Content -Encoding ascii` |
 
-## 5. Checklist
+## 6. Checklist
 
-- [ ] Lecturer's answers recorded in README; `config.py` and `tests/format` updated; tests pass
-- [ ] Shared key, user and file set agreed with at least one other group
+- [x] Format settled (Q1–Q8 decided by the group); tests pass
+- [x] Partner chosen (Group 3); key, user and file set defined in our package
+- [x] Our package built and self-checked (8/8)
 - [ ] Incoming: their files and passwd verify with our code
 - [ ] Outgoing: our files and passwd verify with their code
 - [ ] Every check and mismatch logged in `logs/interop_log.csv`

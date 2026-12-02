@@ -108,7 +108,7 @@ The lecturer's `SEFS_Lecturer_Technical_Clarifications.md` is not in this folder
 | Q6 | Master File List encrypted? What is hashed? | Plaintext; `filename sha256hex`; digest of the stored (encrypted) meta bytes | Decided by the group 2026-11-21: keep the current value |
 | Q7 | Integrity before decryption; `read_from_file` on failure | Yes, HMAC checked first; returns `None` | Decided by the group 2026-11-21: keep the current value |
 | Q8 | Username/password bounds | Username `[A-Za-z0-9]{6,31}`; password `[A-Za-z0-9@#$%&*()-+=]{9,31}` | Decided by the group 2026-11-24: keep the current value |
-| Q9 | Interoperability test files and exchange procedure | Not agreed yet; log in `logs/interop_log.csv` | |
+| Q9 | Interoperability test files and exchange procedure | Partner: Group 3. Six test files, throwaway key, user `group6user`; built and checked with `tools/interop.py`; log in `logs/interop_log.csv` | Partner chosen 2026-12-02; our package ready, waiting for Group 3's |
 
 Other assumptions: `write_to_file` **inserts** (later content shifts forward); `read_from_file` fails if `position + len` passes the end of the file; `encrypt_file` keeps the plaintext (`REMOVE_PLAINTEXT = False`); `master.key` is 16 key bytes followed by 16 IV bytes.
 
