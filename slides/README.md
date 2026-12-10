@@ -2,6 +2,7 @@
 
 | File | What it is |
 |---|---|
+| `Group 6 SEFS Presentation v16.pptx` | **The current deck:** v15 with edits made by hand in PowerPoint (not in `build_slides.js`) |
 | `Group 6 SEFS Presentation v15.pptx` | **The deck (13 slides).** Title, introduction and objectives, literature review, methodology, layered design, security goals (CIA), cryptographic choices and why, tampering simulation, Part 4 interoperability with Group 3 (in progress), result, full results, limitations (the three strongest of SEFS and of the study), conclusions |
 | `Group 6 SEFS Presentation v14.pptx` | Earlier deck: longer limitations slide (five points per side) |
 | `Group 6 SEFS Presentation v13.pptx` | Earlier deck: had the status slide instead of cryptographic choices |
@@ -20,13 +21,13 @@
 | `Group 6 SEFS Summary v8.pptx` | Earlier short version (10 slides) of v8 |
 | `build_slides.js` | Generates the deck. Edit this, not the .pptx. The `DECK` list at the top chooses which slides go in, by title (`DECK = null` builds every slide, as in the earlier full decks) |
 
-From v12 on there is one deck. Versions up to v11 had a full Progress deck and a separate Summary; they are kept for reference.
+From v12 on there is one deck. v16 contains hand edits made in PowerPoint; a rebuild from `build_slides.js` (next: v17) will not include them unless they are added to the script. Versions up to v11 had a full Progress deck and a separate Summary; they are kept for reference.
 
 ## Updating the deck when a part is finished
 
 1. In `build_slides.js`, set the part's flag in `DONE` to `true` .
 2. Update that part's line in `STATUS` (state `"done"` and its detail text).
-3. Bump the version in `OUT` (for example `v16`), so earlier decks are kept, never overwritten.
+3. Bump the version in `OUT` (for example `v17`), so earlier decks are kept, never overwritten.
 4. Rebuild from this folder:
 
    ```

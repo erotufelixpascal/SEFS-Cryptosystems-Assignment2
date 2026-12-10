@@ -11,7 +11,7 @@ const pptxgen = require("pptxgenjs");
 const { applyTheme } = require("./apply_theme.js");
 
 // Bump the version number each time the deck is reissued. Older decks stay in this folder.
-const OUT = "Group 6 SEFS Presentation v15.pptx";
+const OUT = "Group 6 SEFS Presentation v17.pptx";
 
 // The slides in the deck, in build order, by the start of each slide's title.
 // Slides whose title is not listed are skipped. Set DECK = null to build every slide.
