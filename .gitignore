@@ -37,3 +37,5 @@ mutants/*.csv
 
 # Interop packages (sent by hand; results go to logs/interop_log.csv)
 interop/
+
+reports/node_modules/
