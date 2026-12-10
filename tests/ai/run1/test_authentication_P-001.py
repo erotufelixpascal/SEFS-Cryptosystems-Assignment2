@@ -46,7 +46,6 @@ def test_match_user_near_miss_passwords(sefs, user, wrong):
     u, _ = user
     assert sefs.match_user(u, wrong, P) == -1
 
-
 # Part 1 s.4 _find_user: name before first ':' must EXACTLY equal u (alice01 never matches alice012).
 def test_find_user_exact_name_match(sefs):
     assert sefs.register_user("alice012", GOOD_PASS, P) == 1
