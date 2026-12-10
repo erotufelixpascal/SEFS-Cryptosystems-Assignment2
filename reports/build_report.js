@@ -11,7 +11,7 @@ const {
   PageBreak, TabStopType, VerticalAlign,
 } = require("docx");
 
-const OUT = "Group 6 SEFS Report v1.docx";
+const OUT = "Group 6 SEFS Report v2.docx";
 const REPO = "https://github.com/erotufelixpascal/SEFS-Cryptosystems-Assignment2";
 const FONT = "Times New Roman";
 const BODY = 24; // 12 pt
@@ -104,7 +104,7 @@ UL([
 ]);
 P(`All code, tests, logs and analysis are public at ${REPO} [@repo].`);
 H2("Organization of the Report");
-P("Section II reviews related work on cryptographic file systems, authenticated encryption, automated and LLM-based test generation, and the measurement of test effectiveness, and identifies the research gap. Section III describes the methodology for building the system and running the experiment. Section IV presents the design and implementation of SEFS. Section V reports the measured results, Section VI discusses them together with the limitations of the solution and the study, and Section VII concludes and outlines future work.");
+P("Section 2 reviews related work on cryptographic file systems, authenticated encryption, automated and LLM-based test generation, and the measurement of test effectiveness, and identifies the research gap. Section 3 describes the methodology for building the system and running the experiment. Section 4 presents the design and implementation of SEFS. Section 5 reports the measured results, Section 6 discusses them together with the limitations of the solution and the study, and Section 7 concludes and outlines future work.");
 
 // ---------- II. Related work
 H1("Related Work");
@@ -136,8 +136,8 @@ TAB("gap", "Research Gaps and How This Project Addresses Them",
 // ---------- III. Methodology
 H1("Methodology");
 H2("Overall Approach");
-P("The work was carried out in two phases, shown in Fig. {fig:method}. In Phase A the system was built part by part from the specification, each part being verified by automated tests and a recorded demonstration before the next began. When Parts 1–3 were complete the code was frozen and tagged `sefs-v1.0`. In Phase B the controlled experiment was run against that frozen release.");
-FIG("method", "method_c.png", "Methodology. Phase A builds and verifies the system; Phase B runs the experiment in four steps: set-up, manual arm, AI-assisted arm, and measurement and analysis.", 6.3);
+P("The work was carried out in two phases, shown in Figure {fig:method}. In Phase A the system was built part by part from the specification, each part being verified by automated tests and a recorded demonstration before the next began. When Parts 1–3 were complete the code was frozen and tagged `sefs-v1.0`. In Phase B the controlled experiment was run against that frozen release.");
+FIG("method", "d_method.png", "Methodology. Phase A builds, verifies and freezes the system; Phase B seeds hidden faults, runs the manual arm first and the AI-assisted arm second, then scores every suite against every fault and analyses the paired results.", 6.3);
 H2("Development Method");
 P("Requirements came from the assignment brief, which defines fourteen functions across Parts 1–3, and from the lecturer's technical clarifications. Eight points that the specification left open (Q1–Q8: the iteration count and hash length, the chunk name format, the HMAC input, the meta-file layout, whether the Master File List is encrypted, whether integrity is checked before decryption, and the username and password rules) were settled by the group and recorded, together with every format constant, in a single configuration module. The ninth open point (Q9) concerns the file exchange for Part 4.");
 P("The implementation uses Python 3.12. AES-128-CTR comes from the `cryptography` package, which wraps OpenSSL [@pyca]; PBKDF2, HMAC, SHA-256 and the secure random number generator come from the Python standard library. Tests use pytest [@pytest] and coverage is measured with Coverage.py [@coverage]. Each part was developed incrementally: implement, add acceptance tests, then run a scripted demonstration whose every call and expected result was recorded in the project logs as both text and CSV. Git was used throughout, and the repository is public [@repo].");
@@ -199,15 +199,15 @@ TAB("measures", "Measures and Their Sources", ["Measure", "Definition", "Source"
   ["AI prompt and review log", "Each prompt, tests proposed, accepted, edited, rejected, reasons, review minutes", "logs/ai_prompt_log.csv, logs/ai_review_sheet.csv"],
 ], [2000, 4626, 2400], { small: true });
 H2("Statistical Analysis");
-P("Detection rates are reported with 95% Wilson score intervals [@wilson]. Because both arms are scored on the same faults, the comparison uses McNemar's exact test [@mcnemar], which considers only the discordant faults (caught by one arm and missed by the other) and tests whether they split evenly, using the exact two-sided binomial distribution. A 95% confidence interval for the difference in detection rates is obtained by a paired bootstrap [@efron]: the 20 faults are resampled with replacement 10,000 times (seed 2026) and the difference recomputed each time. The analysis script `analysis/analyze.py` produces every table and figure in Section V from the scoring output.");
+P("Detection rates are reported with 95% Wilson score intervals [@wilson]. Because both arms are scored on the same faults, the comparison uses McNemar's exact test [@mcnemar], which considers only the discordant faults (caught by one arm and missed by the other) and tests whether they split evenly, using the exact two-sided binomial distribution. A 95% confidence interval for the difference in detection rates is obtained by a paired bootstrap [@efron]: the 20 faults are resampled with replacement 10,000 times (seed 2026) and the difference recomputed each time. The analysis script `analysis/analyze.py` produces every table and figure in Section 5 from the scoring output.");
 H2("Interoperability Procedure");
 P("Interoperability (Part 4) means that each group's code can use files created by the other group's code. The agreed procedure uses a throwaway master key shared only for the exchange, a test user, and six test files chosen to hit every chunk boundary: an empty file, 100 bytes, exactly 1,024 bytes, 1,025 bytes, 3,000 bytes, and 2,000 random bytes containing NUL, carriage-return, line-feed and Ctrl-Z bytes to expose text-mode bugs. Each side checks the other's package for login, a system health check, file sizes, byte-for-byte decryption and a read across the 1,024-byte boundary, and every check is logged.");
 
 // ---------- IV. Design and implementation
 H1("System Design and Implementation");
 H2("Architecture");
-P("SEFS is organized as a set of small modules, each with one responsibility (Fig. {fig:arch}). The public functions live in `auth.py` (Part 1) and `fs.py` (Parts 2 and 3), which are exposed both as a Python package and through a command-line interface used for demonstrations and interoperability. Below them, `chunk.py` reads and writes a single encrypted chunk, `meta.py` handles meta files and the Master File List, `crypto.py` wraps the cryptographic primitives, `util.py` provides atomic writes and binary file input and output, and `config.py` holds every format constant. The package is about 1,040 lines of Python. Every public function returns 1 (OKAY) or −1 (ERROR), except `read_from_file`, which returns the bytes read or `None`, and `file_size`, which returns the size or −1. Table {tab:functions} lists the fourteen functions.");
-FIG("arch", "arch_c.png", "Layered architecture of SEFS and the files it keeps in the working folder.", 6.3);
+P("SEFS is organized as a set of small modules, each with one responsibility (Figure {fig:arch}). The public functions live in `auth.py` (Part 1) and `fs.py` (Parts 2 and 3), which are exposed both as a Python package and through a command-line interface used for demonstrations and interoperability. Below them, `chunk.py` reads and writes a single encrypted chunk, `meta.py` handles meta files and the Master File List, `crypto.py` wraps the cryptographic primitives, `util.py` provides atomic writes and binary file input and output, and `config.py` holds every format constant. The package is about 1,040 lines of Python. Every public function returns 1 (OKAY) or −1 (ERROR), except `read_from_file`, which returns the bytes read or `None`, and `file_size`, which returns the size or −1. Table {tab:functions} lists the fourteen functions.");
+FIG("arch", "d_arch.png", "Layered architecture of SEFS: interface, public functions, stored-object modules, primitives and utilities, and external libraries, with the files kept on disk. Arrows point from a module to the modules it uses.", 6.3);
 TAB("functions", "The Fourteen SEFS Functions", ["Part", "Function", "Purpose"], [
   ["1", "register_user", "Create an account with a salted PBKDF2 hash"],
   ["1", "is_user_valid", "Report whether a username is registered"],
@@ -225,40 +225,40 @@ TAB("functions", "The Fourteen SEFS Functions", ["Part", "Function", "Purpose"],
   ["2–3", "system_health_check", "Integrity-check every file in the Master File List"],
 ], [900, 2700, 5426], { small: true });
 H2("Threat Model and Security Goals");
-P("The attacker is assumed to be able to read and modify any file in the SEFS working folder, for example by stealing the disk or as another user of a shared machine, but not to read the memory of a running SEFS process. Within this model SEFS aims at the three goals in Table {tab:cia}. The classic CIA triad's third element, availability, is supported only partly: crash-safe writes always keep the last good version of a file and the health check finds damage, but there are no backups, so a deleted chunk makes its file unreadable. Authentication is therefore listed in place of availability, as the assignment asks.");
+P("Figure {fig:context} shows the system context. The attacker is assumed to be able to read and modify any file in the SEFS working folder, for example by stealing the disk or as another user of a shared machine, but not to read the memory of a running SEFS process. Within this model SEFS aims at the three goals in Table {tab:cia}. The classic CIA triad's third element, availability, is supported only partly: crash-safe writes always keep the last good version of a file and the health check finds damage, but there are no backups, so a deleted chunk makes its file unreadable. Authentication is therefore listed in place of availability, as the assignment asks.");
+FIG("context", "d_context.png", "System context and threat model: the trusted user and SEFS process, the untrusted working folder, and an attacker who can read and modify stored files.", 6.3);
 TAB("cia", "Security Goals and How SEFS Meets Them", ["Goal", "Mechanism", "Demonstrated by"], [
   ["Confidentiality", "AES-128-CTR on every chunk and meta file; fresh random key and IV on every chunk write; chunk keys exist only inside the encrypted meta file; passwords stored only as salted PBKDF2 hashes", "Hex dump of a chunk shows no plaintext (Parts 2–3)"],
   ["Integrity", "HMAC-SHA256 on every chunk, checked before decrypting; SHA-256 of each meta file in the Master File List; chain checks on links, counts, sizes, start and end; atomic writes", "Flipped bits, swapped and missing chunks all return −1 (Parts 2–3)"],
   ["Authentication", "Password checked on every call with a constant-time comparison; ownership check so only the owner can read, write or delete; strict username and password rules", "Wrong password and another user's access both return −1 (Parts 1–2)"],
 ], [1600, 4926, 2500], { small: true });
-P("Fig. {fig:keys} shows which secret protects what. The master key and IV encrypt every meta file; each meta file holds the keys of its file's chunks; and each chunk key both encrypts its chunk and computes its HMAC. Passwords authenticate the user to the software but are not used to derive any encryption key, a point taken up in Section VI.");
-FIG("keys", "keys_c.png", "Key hierarchy: which secret protects which stored object.", 6.3);
+P("Figure {fig:keys} shows which secret protects what. The master key and IV encrypt every meta file; each meta file holds the keys of its file's chunks; and each chunk key both encrypts its chunk and computes its HMAC. Passwords authenticate the user to the software but are not used to derive any encryption key, a point taken up in Section 6.");
+FIG("keys", "d_keys.png", "Key hierarchy: the password only verifies the user; the master key protects meta files, which hold the per-chunk keys, and the Master File List holds a digest of each meta file.", 6.3);
 H2("On-Disk Format");
-P("All files are binary with line-feed line endings and live in the working folder. The format is documented byte by byte in the repository so that another group can implement it independently [@repo]; Fig. {fig:datamodel} shows how the stored files relate.");
-FIG("datamodel", "datamodel_c.png", "Data model: the password file, master key, Master File List, meta files and chunk chain.", 6.3);
-P("**Password file.** One line per user: `username:salt_hex:hash_hex`, where the salt is 32 random bytes and the hash is PBKDF2-HMAC-SHA1 with 20,000 iterations and a 20-byte output, both written in lowercase hexadecimal.");
-P("**Master key.** Exactly 32 bytes: a 16-byte AES-128 key followed by a 16-byte IV.");
-P("**Chunks.** Each chunk file is named by 32 random lowercase hexadecimal characters and is exactly 1,076 bytes long, laid out as in Table {tab:chunk}. Each chunk has its own random key, and a new key and IV are generated every time a chunk is written.");
-TAB("chunk", "Layout of a 1,076-Byte Chunk File", ["Offset", "Length", "Content"], [
-  ["0", "16", "IV, in plaintext, random and new on every write"],
-  ["16", "32", "Encrypted: name of the next chunk, or \"NULL\" followed by 28 zero bytes for the last chunk"],
-  ["48", "4", "Encrypted: content size, unsigned 32-bit big-endian"],
-  ["52", "1,024", "Encrypted: content, padded to 1,024 bytes with zero bytes"],
-], [1300, 1300, 6426], { small: true });
+P("All files are binary with line-feed line endings and live in the working folder. The format is documented byte by byte in the repository so that another group can implement it independently [@repo]; Figure {fig:datamodel} shows how the stored files relate.");
+FIG("datamodel", "d_datamodel.png", "Data model of the stored files, their fields and their relationships.", 6.3);
+H3("Password File");
+P("One line per user: `username:salt_hex:hash_hex`, where the salt is 32 random bytes and the hash is PBKDF2-HMAC-SHA1 with 20,000 iterations and a 20-byte output, both written in lowercase hexadecimal.");
+H3("Master Key");
+P("Exactly 32 bytes: a 16-byte AES-128 key followed by a 16-byte IV.");
+H3("Chunk Files");
+P("Each chunk file is named by 32 random lowercase hexadecimal characters and is exactly 1,076 bytes long, laid out as in Figure {fig:chunkfmt}. Each chunk has its own random key, and a new key and IV are generated every time a chunk is written.");
+FIG("chunkfmt", "d_chunk.png", "Layout of a 1,076-byte chunk file, showing which bytes are encrypted and what the HMAC covers.", 6.3);
 P("The chunk's integrity tag is HMAC-SHA256 under the chunk key over all 1,076 bytes, that is the IV followed by the ciphertext. It is stored in the meta file rather than in the chunk, so an attacker who edits a chunk cannot also update its tag.");
-P("**Meta file.** For each SEFS file, `<name>.meta` holds, encrypted with AES-128-CTR under the master key and IV, the owner, the number of chunks, the file size, the names of the first and last chunks, and one line per chunk giving its name, key and HMAC in chain order.");
-P("**Master File List.** A plaintext file with one line per SEFS file: its name and the SHA-256 of its meta file as stored on disk. Any change to a meta file changes this digest.");
+H3("Meta Files");
+P("For each SEFS file, `<name>.meta` holds, encrypted with AES-128-CTR under the master key and IV, the owner, the number of chunks, the file size, the names of the first and last chunks, and one line per chunk giving its name, key and HMAC in chain order.");
+H3("Master File List");
+P("A plaintext file with one line per SEFS file: its name and the SHA-256 of its meta file as stored on disk. Any change to a meta file changes this digest.");
 H2("Part 1: User Authentication");
 P("`register_user` validates the username (6–31 ASCII letters and digits) and password (9–31 characters from letters, digits and `@#$%&*()-+=`), draws a 32-byte salt from the operating system's secure random generator, computes the PBKDF2 hash and adds the line to the password file with an atomic write. `match_user` recomputes the hash with the stored salt and compares it with the stored hash in constant time. `change_user_password` and `delete_user` both require the current password, and match usernames exactly, never by prefix, before rewriting the file atomically.");
 H2("Part 2: Simplified SEFS");
-P("In Part 2 every file fits in one chunk (Fig. {fig:chunkfmt}). `encrypt_file` authenticates the user, reads the plaintext from disk, creates a chunk with a fresh key and IV, computes its HMAC, writes the meta file encrypted under the master key, and records the meta file's digest in the Master File List. Every read follows the same order of checks (Fig. {fig:flow}): authenticate the user, check ownership, check the meta digest against the Master File List, decrypt the meta file and check its structure, verify each chunk's HMAC *before* decrypting it, and only then return data. Any failure returns −1 or `None`; no partial or unverified data is ever returned.");
-FIG("chunkfmt", "chunkfmt_c.png", "One SEFS file in Part 2: an encrypted meta file and a single 1,076-byte chunk.", 6.3);
-FIG("flow", "flow_c.png", "The checks every file operation passes before it acts.", 6.3);
+P("In Part 2 every file fits in one chunk. `encrypt_file` authenticates the user, reads the plaintext from disk, creates a chunk with a fresh key and IV, computes its HMAC, writes the meta file encrypted under the master key, and records the meta file's digest in the Master File List. Every read follows the same order of checks (Figure {fig:flow}): authenticate the user, check ownership, check the meta digest against the Master File List, decrypt the meta file and check its structure, verify each chunk's HMAC *before* decrypting it, and only then return data. Any failure returns −1 or `None`; no partial or unverified data is ever returned.");
+FIG("flow", "d_flow.png", "The checks every file operation performs before it acts. Any failed check returns an error and no data.", 6.3);
 H2("Part 3: Full Multi-Chunk SEFS");
-P("Part 3 stores files of any size, up to a 64 MiB limit, as a linked chain of max(1, ceil(S/1024)) chunks for a file of S bytes (Fig. {fig:chain}). On every read the chain is verified against the meta file: the chunk count must match the rule; the start and end names must equal the first and last chunk entries; every chunk except the last must be full (1,024 bytes) and must name the next chunk; the last chunk must say `NULL`; and the chunk sizes must add up to the file size.");
-FIG("chain", "chain_c.png", "A large file stored as a linked chain of chunks, each with its own key and tag.", 6.3);
-P("`write_to_file` inserts bytes at a position, shifting later content forward (Fig. {fig:insert}). The implementation verifies the whole file, builds the new plaintext, and stores it again as the minimum number of chunks with fresh keys and IVs. The order of operations makes the write crash-safe: the new chunks are written first, then the meta file and Master File List entry are replaced atomically (by writing a temporary file, flushing it to disk and renaming it over the old one), and only then are the old chunks deleted. A crash at any point leaves either the old or the new version complete.");
-FIG("insert", "insert_c.png", "Simulation of inserting three bytes at position 10: verify, rebuild, write new chunks, switch the meta file, then delete the old chunks.", 6.3);
+P("Part 3 stores files of any size, up to a 64 MiB limit, as a linked chain of max(1, ceil(S/1024)) chunks for a file of S bytes (Figure {fig:chain}). On every read the chain is verified against the meta file: the chunk count must match the rule; the start and end names must equal the first and last chunk entries; every chunk except the last must be full (1,024 bytes) and must name the next chunk; the last chunk must say `NULL`; and the chunk sizes must add up to the file size.");
+FIG("chain", "d_chain.png", "A 3,000-byte file stored as a chain of three chunks. The meta file holds each chunk\'s key and tag; the Master File List holds the meta file\'s digest.", 6.3);
+P("`write_to_file` inserts bytes at a position, shifting later content forward (Figure {fig:insert}). The implementation verifies the whole file, builds the new plaintext, and stores it again as the minimum number of chunks with fresh keys and IVs. Every individual file is written atomically, by writing a temporary file, flushing it to disk and renaming it over the old one, so no file is ever half-written. The order of operations then limits the effect of a crash: the new chunks are written first, then the meta file, then its Master File List entry, and only then are the old chunks deleted. A crash before the meta file is replaced leaves the old version intact. In the short window between replacing the meta file and its Master File List entry, the stored digest no longer matches, so the file fails its integrity check: SEFS fails closed and returns no data rather than wrong data.");
+FIG("insert", "d_write.png", "The six steps of write_to_file and the state a crash leaves at each point.", 6.3);
 H2("Design Decisions");
 P("Table {tab:decisions} summarizes the main cryptographic decisions and the reasons for them. Several engineering decisions support them: every file is opened in binary mode so that Windows never translates line endings; every write is atomic; every operation fails closed, returning an error rather than partial data; and every format constant is defined once in `config.py`, so that a format change for interoperability touches one place.");
 TAB("decisions", "Cryptographic Choices and Why", ["Decision", "Reason"], [
@@ -273,8 +273,8 @@ TAB("decisions", "Cryptographic Choices and Why", ["Decision", "Reason"], [
 H2("Verification of the Implementation");
 P("Three kinds of evidence were collected before the code was frozen. An acceptance suite of 18 tests exercises the specified behaviour of all fourteen functions. A set of known-answer format tests builds password, meta and chunk files by hand with plain `hashlib` and `cryptography` calls and checks that SEFS reads them, which pins the on-disk format independently of the implementation. Finally, a scripted demonstration of each part was run and logged call by call with its expected and actual result.");
 H2("Interoperability Tooling");
-P("For Part 4, a script (`tools/interop.py`) automates both directions of the exchange (Fig. {fig:interop}). Its `outgoing` command creates a throwaway master key, registers the test user, encrypts the six test files, runs a health check and writes a manifest of sizes and SHA-256 hashes, a note for the partner describing the format and the checks, and a results template, all zipped into one package. Its `incoming` command runs every check against a partner's package with our code and appends one row per check to the interoperability log.");
-FIG("interop", "interop_c.png", "Part 4: the exchange with Group 3 and its progress at the time of writing.", 6.3);
+P("For Part 4, a script (`tools/interop.py`) automates both directions of the exchange (Figure {fig:interop}). Its `outgoing` command creates a throwaway master key, registers the test user, encrypts the six test files, runs a health check and writes a manifest of sizes and SHA-256 hashes, a note for the partner describing the format and the checks, and a results template, all zipped into one package. Its `incoming` command runs every check against a partner's package with our code and appends one row per check to the interoperability log.");
+FIG("interop", "d_interop.png", "Part 4: the two-way exchange with Group 3 and its status at the time of writing.", 6.0);
 
 // ---------- V. Results
 H1("Results");
@@ -288,10 +288,19 @@ TAB("verify", "Verification of the Implementation", ["Evidence", "Result"], [
   ["AI-assisted regression suite on the unchanged code", "340 / 340 passed"],
 ], [6000, 3026], { small: true });
 H2("Tampering Simulation");
-P("Fig. {fig:tamper} shows the tampering experiments run against stored files. Each attack was detected: modifying any byte of a chunk causes an HMAC mismatch; deleting a chunk makes the file unreadable; swapping two chunks fails because each is checked under its own key; editing a next-chunk link changes the ciphertext and so the HMAC; adding an extra chunk breaks the count rule; editing a meta file changes its SHA-256 so it no longer matches the Master File List; changing the start or end name breaks the chain check; and faking size fields breaks the rule that sizes must add up. In the recorded Part 3 demonstration, the health check returned 1 before each attack and −1 after it.");
-FIG("tamper", "tamper_c.png", "Tampering simulation: eight attacks and the check that catches each, with three attacks demonstrated live.", 6.3);
+P("Table {tab:tamper} lists the tampering attacks run against stored files and the check that detected each one. Every attack was detected. In the recorded Part 3 demonstration, three of them (flipping one bit in a chunk, swapping two chunks and deleting a chunk) were run live: the health check returned 1 before each attack and −1 after it.");
+TAB("tamper", "Tampering Attacks and the Check That Detects Each", ["Attack on the stored files", "Detected by"], [
+  ["Modify any byte of a chunk", "HMAC mismatch"],
+  ["Delete a chunk file", "Chunk cannot be read; the file is reported as damaged"],
+  ["Swap two chunk files", "Each chunk is checked under its own key, so both HMACs fail"],
+  ["Edit a next-chunk link", "The link is inside the ciphertext, so the HMAC fails"],
+  ["Add an extra chunk", "Chunk count must equal max(1, ceil(size / 1,024))"],
+  ["Edit a meta file", "Its SHA-256 no longer matches the Master File List"],
+  ["Change the start or end chunk name", "Must equal the first and last chunk entries"],
+  ["Fake the size fields", "Chunk sizes must add up to the file size"],
+], [4000, 5026], { small: true });
 H2("Fault Detection");
-P("Table {tab:summary} and Fig. {fig:detection} give the main result. The AI-assisted suite detected 14 of the 20 seeded faults (70%), the manual suite 5 (25%) and the extended manual suite none.");
+P("Table {tab:summary} and Figure {fig:detection} give the main result. The AI-assisted suite detected 14 of the 20 seeded faults (70%), the manual suite 5 (25%) and the extended manual suite none.");
 TAB("summary", "Results per Arm", ["Measure", "manual", "ai/run1", "manual_extended"], [
   ["Tests", "8", "340 (132 functions)", "5"],
   ["Seeded faults detected", "5 / 20 (25%)", "14 / 20 (70%)", "0 / 20 (0%)"],
@@ -305,7 +314,7 @@ TAB("summary", "Results per Arm", ["Measure", "manual", "ai/run1", "manual_exten
 ], [3600, 1700, 2026, 1700], { small: true });
 FIG("detection", "chart_detection.png", "Seeded faults detected by each arm, with 95% Wilson confidence intervals.", 5.6);
 H2("Detection by Area");
-P("Table {tab:area} and Fig. {fig:area} break detection down by area. Since each area has five faults, one fault corresponds to 20 percentage points. The AI-assisted suite led in authentication (80% against 0%) and round trips (100% against 20%), matched the manual suite in chunk boundaries (60% each), and led narrowly in tamper handling (40% against 20%).");
+P("Table {tab:area} and Figure {fig:area} break detection down by area. Since each area has five faults, one fault corresponds to 20 percentage points. The AI-assisted suite led in authentication (80% against 0%) and round trips (100% against 20%), matched the manual suite in chunk boundaries (60% each), and led narrowly in tamper handling (40% against 20%).");
 TAB("area", "Faults Detected by Area", ["Area (5 faults each)", "manual", "ai/run1", "manual_extended"], [
   ["Authentication", "0%", "80%", "0%"],
   ["Round trip", "20%", "100%", "0%"],
@@ -314,7 +323,7 @@ TAB("area", "Faults Detected by Area", ["Area (5 faults each)", "manual", "ai/ru
 ], [3600, 1800, 1800, 1826], { small: true });
 FIG("area", "chart_area.png", "Faults detected by area and arm.", 5.8);
 H2("Per-Fault Results");
-P("Fig. {fig:heatmap} shows the outcome for every fault in every arm. Every fault detected by the manual suite (M07, M11, M12, M15 and M17) was also detected by the AI-assisted suite. Table {tab:contingency} gives the paired outcome used by the statistical test.");
+P("Figure {fig:heatmap} shows the outcome for every fault in every arm. Every fault detected by the manual suite (M07, M11, M12, M15 and M17) was also detected by the AI-assisted suite. Table {tab:contingency} gives the paired outcome used by the statistical test.");
 FIG("heatmap", "chart_heatmap.png", "Outcome for each fault (columns) and arm (rows); green means detected.", 6.3);
 TAB("contingency", "Paired Outcomes: AI-Assisted versus Manual", ["", "Manual detected", "Manual missed", "Total"], [
   ["AI-assisted detected", "5", "9", "14"],
@@ -322,7 +331,7 @@ TAB("contingency", "Paired Outcomes: AI-Assisted versus Manual", ["", "Manual de
   ["Total", "5", "15", "20"],
 ], [3026, 2000, 2000, 2000], { small: true });
 H2("Code Coverage");
-P("Fig. {fig:coverage} compares coverage. The AI-assisted suite executed 87.7% of the lines and 77.3% of the branch outcomes in `src/sefs`, against 70.9% and 47.1% for the manual suite. The extended manual suite reached only 36.8% and 9.7%, because none of its tests stored and read back a real file.");
+P("Figure {fig:coverage} compares coverage. The AI-assisted suite executed 87.7% of the lines and 77.3% of the branch outcomes in `src/sefs`, against 70.9% and 47.1% for the manual suite. The extended manual suite reached only 36.8% and 9.7%, because none of its tests stored and read back a real file.");
 FIG("coverage", "chart_coverage.png", "Line and branch coverage of the SEFS package by arm.", 5.6);
 H2("False-Positive Test Failures");
 P("Six test failures on the unchanged code were logged, all of them false positives: in each case the test, not the code, was wrong (Table {tab:fp}). No real defects were found in the frozen release by any suite.");
@@ -335,7 +344,7 @@ TAB("fp", "False-Positive Failures on the Unchanged Code", ["ID", "Arm", "What w
   ["D-006", "ai/run1", "Expected \"world\" from position 10 of \"hello SEFS world\"; position 10 is the space", "Expected value corrected"],
 ], [900, 1000, 4826, 2300], { small: true });
 H2("Tester Time and Efficiency");
-P("Fig. {fig:time} compares tester time. The manual arm took an estimated 160 minutes, 40 minutes beyond the budget, and found 5 faults (1.9 per hour). The AI-assisted arm took 50 minutes of review, including 5 minutes to fix the one wrong test, and found 14 faults (16.8 per hour). The extended manual arm added 100 minutes and no detections. The sessions were not timed with a clock; the times are the tester's own estimates.");
+P("Figure {fig:time} compares tester time. The manual arm took an estimated 160 minutes, 40 minutes beyond the budget, and found 5 faults (1.9 per hour). The AI-assisted arm took 50 minutes of review, including 5 minutes to fix the one wrong test, and found 14 faults (16.8 per hour). The extended manual arm added 100 minutes and no detections. The sessions were not timed with a clock; the times are the tester's own estimates.");
 FIG("time", "chart_time.png", "Tester minutes, faults detected and faults per tester hour.", 5.6);
 H2("AI Prompt and Review Log");
 P("Table {tab:review} summarizes the prompt and review log. Of 132 proposed test functions, 131 were accepted unchanged, one was edited (false positive D-006) and none was rejected. The review minutes are the 45-minute walkthrough shared among the prompts in proportion to the number of tests.");
@@ -379,10 +388,14 @@ UL([
   "**Interoperability not yet confirmed.** The exchange with Group 3 is in progress.",
 ]);
 H2("Threats to Validity");
-P("**Internal validity.** The times are the tester's estimates, not measured; the manual arm went 40 minutes over budget while the AI arm stayed under it. The AI arm deviated from the plan in two ways: an isolated agent was used instead of the chat interface, and the review was a single group walkthrough rather than a test-by-test review by the tester alone. AI assistance was also used in setting up the experiment: fault locations were AI-suggested, fault M01 was AI-written, and the tester's instructions and examples were AI-prepared. The fault author was a member of the same team, although the faults were hidden from the tester and from the AI.");
-P("**Construct validity.** Seeded faults are a stand-in for real defects; their validity is supported by prior work [@andrews, @just], but they are small, single-point edits. A fault counts as detected if any test fails, which does not distinguish a test that pinpoints the fault from one that fails incidentally.");
-P("**External validity.** There was one tester, with no IT background, one AI run with one model, one system and twenty faults. An experienced tester would probably narrow the gap, and a different model or prompt set might perform differently. The AI suite's much larger size (340 cases against 8 tests) is part of the effect being measured, not a confound to be removed, but it means the result compares two ways of working rather than tests of equal number.");
-P("**Conclusion validity.** With twenty faults the confidence intervals are wide. The difference is nonetheless significant (p = 0.0039), and its confidence interval excludes zero by a wide margin.");
+H3("Internal Validity");
+P("The times are the tester's estimates, not measured; the manual arm went 40 minutes over budget while the AI arm stayed under it. The AI arm deviated from the plan in two ways: an isolated agent was used instead of the chat interface, and the review was a single group walkthrough rather than a test-by-test review by the tester alone. AI assistance was also used in setting up the experiment: fault locations were AI-suggested, fault M01 was AI-written, and the tester's instructions and examples were AI-prepared. The fault author was a member of the same team, although the faults were hidden from the tester and from the AI.");
+H3("Construct Validity");
+P("Seeded faults are a stand-in for real defects; their validity is supported by prior work [@andrews, @just], but they are small, single-point edits. A fault counts as detected if any test fails, which does not distinguish a test that pinpoints the fault from one that fails incidentally.");
+H3("External Validity");
+P("There was one tester, with no IT background, one AI run with one model, one system and twenty faults. An experienced tester would probably narrow the gap, and a different model or prompt set might perform differently. The AI suite's much larger size (340 cases against 8 tests) is part of the effect being measured, not a confound to be removed, but it means the result compares two ways of working rather than tests of equal number.");
+H3("Conclusion Validity");
+P("With twenty faults the confidence intervals are wide. The difference is nonetheless significant (p = 0.0039), and its confidence interval excludes zero by a wide margin.");
 
 // ---------- VII. Conclusion
 H1("Conclusion and Future Work");
@@ -414,7 +427,7 @@ function runs(text, base = {}) {
   text = text.replace(/\{(fig|tab):([a-z0-9]+)\}/g, (_, t, id) => {
     const n = t === "fig" ? figNo[id] : tabNo[id];
     if (!n) throw new Error("unknown " + t + " " + id);
-    return t === "fig" ? String(n) : ROMAN[n];
+    return String(n);
   });
   text = text.replace(/\[@([^\]]+)\]/g, (_, ks) => cite(ks.split(",").map((s) => s.trim().replace(/^@/, ""))));
   const out = [];
@@ -444,14 +457,14 @@ const body = [];
 for (const b of blocks) {
   if (b.k === "h1" || b.k === "h1nonum") {
     let label = b.t.toUpperCase();
-    if (b.k === "h1") { h1 += 1; h2 = 0; label = `${ROMAN[h1]}. ${b.t}`; }
-    body.push(new Paragraph({ style: "Heading1", children: [new TextRun({ text: label, smallCaps: true })] }));
+    if (b.k === "h1") { h1 += 1; h2 = 0; label = `${h1}   ${b.t}`; } else label = b.t;
+    body.push(new Paragraph({ style: "Heading1", children: [new TextRun({ text: label })] }));
   } else if (b.k === "h2") {
     h2 += 1; h3 = 0;
-    body.push(new Paragraph({ style: "Heading2", children: [new TextRun({ text: `${LETTERS[h2 - 1]}. ${b.t}`, italics: true })] }));
+    body.push(new Paragraph({ style: "Heading2", children: [new TextRun({ text: `${h1}.${h2}   ${b.t}` })] }));
   } else if (b.k === "h3") {
     h3 += 1;
-    body.push(new Paragraph({ style: "Heading3", children: [new TextRun({ text: `${h3}) ${b.t}`, italics: true })] }));
+    body.push(new Paragraph({ style: "Heading3", children: [new TextRun({ text: `${h1}.${h2}.${h3}   ${b.t}` })] }));
   } else if (b.k === "p") {
     body.push(new Paragraph({ children: runs(b.t), alignment: AlignmentType.JUSTIFIED, indent: b.o.noIndent ? undefined : { firstLine: 284 } }));
   } else if (b.k === "ul" || b.k === "ol") {
@@ -460,12 +473,11 @@ for (const b of blocks) {
     const file = path.join(__dirname, "figures", b.file);
     const { w, h } = pngSize(file);
     const wpx = Math.round(b.w * 96), hpx = Math.round(wpx * h / w);
-    body.push(new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 120, after: 60 }, children: [new ImageRun({ type: "png", data: fs.readFileSync(file), transformation: { width: wpx, height: hpx }, altText: { title: `Fig. ${figNo[b.id]}`, description: b.caption, name: b.id } })] }));
-    body.push(new Paragraph({ style: "Caption", children: [new TextRun({ text: `Fig. ${figNo[b.id]}. `, size: 20 }), ...runs(b.caption, { size: 20 })] }));
+    body.push(new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 120, after: 60 }, children: [new ImageRun({ type: "png", data: fs.readFileSync(file), transformation: { width: wpx, height: hpx }, altText: { title: `Figure ${figNo[b.id]}`, description: b.caption, name: b.id } })] }));
+    body.push(new Paragraph({ style: "Caption", children: [new TextRun({ text: `Figure ${figNo[b.id]}. `, bold: true, size: 20 }), ...runs(b.caption, { size: 20 })] }));
   } else if (b.k === "tab") {
     const sz = b.o.small ? 19 : 20;
-    body.push(new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 200, after: 0 }, children: [new TextRun({ text: `TABLE ${ROMAN[tabNo[b.id]]}`, smallCaps: true, size: 20 })] }));
-    body.push(new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 0, after: 80 }, children: [new TextRun({ text: b.caption, smallCaps: true, size: 20 })] }));
+    body.push(new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 200, after: 80 }, children: [new TextRun({ text: `Table ${tabNo[b.id]}. `, bold: true, size: 20 }), new TextRun({ text: b.caption, size: 20 })] }));
     const total = b.widths.reduce((a, c) => a + c, 0);
     const mk = (cells, head, last) => new TableRow({
       tableHeader: head, cantSplit: true,
@@ -486,7 +498,7 @@ for (const b of blocks) {
 }
 
 // ---------- references (numbered in order of first citation)
-body.push(new Paragraph({ style: "Heading1", children: [new TextRun({ text: "References", smallCaps: true })] }));
+body.push(new Paragraph({ style: "Heading1", children: [new TextRun({ text: "References" })] }));
 refOrder.forEach((k, i) => {
   body.push(new Paragraph({
     spacing: { before: 0, after: 60, line: 252 }, alignment: AlignmentType.LEFT,
@@ -499,8 +511,7 @@ if (unused.length) console.warn("unused references:", unused.join(", "));
 
 // ---------- appendices
 body.push(new Paragraph({ children: [new PageBreak()] }));
-body.push(new Paragraph({ style: "Heading1", children: [new TextRun({ text: "Appendix A", smallCaps: true })] }));
-body.push(new Paragraph({ style: "Heading1Sub", children: [new TextRun({ text: "Reproducing the Results" })] }));
+body.push(new Paragraph({ style: "Heading1", children: [new TextRun({ text: "Appendix A   Reproducing the Results" })] }));
 body.push(new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: runs(`The repository ${REPO} holds the code, tests, logs and analysis. From the project folder, on Windows PowerShell:`) }));
 [
   "python -m venv .venv; .venv\\Scripts\\Activate.ps1",
@@ -516,8 +527,7 @@ body.push(new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: runs(`Th
 ].forEach((l) => body.push(new Paragraph({ spacing: { before: 0, after: 0, line: 240 }, indent: { left: 360 }, children: [new TextRun({ text: l, font: "Courier New", size: 18 })] })));
 body.push(new Paragraph({ spacing: { before: 120 }, alignment: AlignmentType.JUSTIFIED, children: runs("The seeded faults (`mutants/*.toml`) are deliberately not in the public repository, so that future testers cannot see them; they are needed only to rerun the scoring. The scoring outputs (`analysis/mutants_*.csv`), the results tables (`analysis/results.md`) and every log are in the repository.") }));
 
-body.push(new Paragraph({ style: "Heading1", children: [new TextRun({ text: "Appendix B", smallCaps: true })] }));
-body.push(new Paragraph({ style: "Heading1Sub", children: [new TextRun({ text: "Full Text of the Standard AI Prompts" })] }));
+body.push(new Paragraph({ style: "Heading1", children: [new TextRun({ text: "Appendix B   Full Text of the Standard AI Prompts" })] }));
 [
   ["P-001", "Read CONTEXT.md and conftest.py. Propose pytest tests for Part 1 (user authentication): register_user, delete_user, is_user_valid, match_user and change_user_password, including input-validation boundaries. Write them to proposed/test_authentication_<id>.py."],
   ["P-002", "Propose pytest tests for encryption round trips: create_file, encrypt_file, decrypt_file, read_from_file, write_to_file and file_size must return exactly the data that was stored, for empty, small and binary contents. Write them to proposed/test_round_trip_<id>.py."],
@@ -557,10 +567,10 @@ const doc = new Document({
   styles: {
     default: { document: { run: { font: FONT, size: BODY }, paragraph: { spacing: { after: 120, line: 276 } } } },
     paragraphStyles: [
-      { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: FONT, size: 24, bold: false }, paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 360, after: 160 }, keepNext: true, outlineLevel: 0 } },
+      { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: FONT, size: 28, bold: true }, paragraph: { alignment: AlignmentType.LEFT, spacing: { before: 360, after: 160 }, keepNext: true, outlineLevel: 0 } },
       { id: "Heading1Sub", name: "Heading 1 Sub", basedOn: "Normal", next: "Normal", run: { font: FONT, size: 24, bold: true }, paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 200 }, keepNext: true } },
-      { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: FONT, size: 24 }, paragraph: { spacing: { before: 200, after: 100 }, keepNext: true, outlineLevel: 1 } },
-      { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: FONT, size: 24 }, paragraph: { spacing: { before: 120, after: 60 }, keepNext: true, outlineLevel: 2 } },
+      { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: FONT, size: 24, bold: true }, paragraph: { spacing: { before: 200, after: 100 }, keepNext: true, outlineLevel: 1 } },
+      { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: FONT, size: 24, bold: true, italics: true }, paragraph: { spacing: { before: 120, after: 60 }, keepNext: true, outlineLevel: 2 } },
       { id: "Caption", name: "Caption", basedOn: "Normal", next: "Normal", run: { font: FONT, size: 20 }, paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 200, line: 240 } } },
     ],
   },
