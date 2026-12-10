@@ -8,10 +8,10 @@ const path = require("path");
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, AlignmentType,
   WidthType, BorderStyle, ShadingType, Footer, Header, PageNumber, ExternalHyperlink, LevelFormat,
-  PageBreak, TabStopType, VerticalAlign,
+  PageBreak, TabStopType, VerticalAlign, TableOfContents,
 } = require("docx");
 
-const OUT = "Group 6 SEFS Report v2.docx";
+const OUT = "Group 6 SEFS Report v1.docx"; // the one report; regenerate in place
 const REPO = "https://github.com/erotufelixpascal/SEFS-Cryptosystems-Assignment2";
 const FONT = "Times New Roman";
 const BODY = 24; // 12 pt
@@ -512,7 +512,8 @@ if (unused.length) console.warn("unused references:", unused.join(", "));
 // ---------- appendices
 body.push(new Paragraph({ children: [new PageBreak()] }));
 body.push(new Paragraph({ style: "Heading1", children: [new TextRun({ text: "Appendix A   Reproducing the Results" })] }));
-body.push(new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: runs(`The repository ${REPO} holds the code, tests, logs and analysis. From the project folder, on Windows PowerShell:`) }));
+body.push(new Paragraph({ spacing: { after: 0 }, children: [new TextRun("The repository "), new ExternalHyperlink({ link: REPO, children: [new TextRun({ text: REPO, style: "Hyperlink" })] })] }));
+body.push(new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: runs("holds the code, tests, logs and analysis. From the project folder, on Windows PowerShell:") }));
 [
   "python -m venv .venv; .venv\\Scripts\\Activate.ps1",
   "pip install -r requirements.txt; pip install -e .",
@@ -543,7 +544,6 @@ const front = [
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0 }, children: [new TextRun({ text: "MAY26/MAIDS/0056U   ·   MAY26/MAIDS/0883U", size: 20 })] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0 }, children: [new TextRun({ text: "Group 6, Cryptosystems", italics: true, size: 22 })] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0 }, children: [new TextRun({ text: "Uganda Technology and Management University (UTAMU), Kampala, Uganda", italics: true, size: 22 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0 }, children: [new TextRun({ text: "Code and data: ", size: 20 }), new ExternalHyperlink({ link: REPO, children: [new TextRun({ text: REPO, style: "Hyperlink", size: 20 })] })] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 360 }, children: [new TextRun({ text: "December 2026", size: 20 })] }),
   new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 160 }, children: [
     new TextRun({ text: "Abstract", bold: true, italics: true, size: 22 }), new TextRun({ text: "—", bold: true, size: 22 }),
@@ -553,6 +553,11 @@ const front = [
     new TextRun({ text: "Index Terms", bold: true, italics: true, size: 22 }), new TextRun({ text: "—", bold: true, size: 22 }),
     new TextRun({ text: "Encrypted file systems, authenticated encryption, AES-CTR, software testing, large language models, mutation testing.", size: 22 }),
   ] }),
+  new Paragraph({ children: [new PageBreak()] }),
+  // Table of contents (author's addition). Word fills in the page numbers: see update_toc.ps1.
+  new Paragraph({ alignment: AlignmentType.LEFT, spacing: { after: 200 }, children: [new TextRun({ text: "Table of Contents", bold: true, size: 32 })] }),
+  new TableOfContents("Table of Contents", { hyperlink: true, headingStyleRange: "1-3" }),
+  new Paragraph({ children: [new PageBreak()] }),
 ];
 
 // ---------------------------------------------------------------- document
