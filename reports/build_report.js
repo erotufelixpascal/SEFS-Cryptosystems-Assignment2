@@ -8,7 +8,7 @@ const path = require("path");
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, AlignmentType,
   WidthType, BorderStyle, ShadingType, Footer, Header, PageNumber, ExternalHyperlink, LevelFormat,
-  PageBreak, TabStopType, VerticalAlign, TableOfContents, Bookmark, InternalHyperlink,
+  PageBreak, TabStopType, VerticalAlign, TableOfContents, Bookmark, InternalHyperlink, NumberFormat, SectionType,
 } = require("docx");
 
 const OUT = "Group 6 SEFS Report v1.docx"; // the one report; regenerate in place
@@ -558,11 +558,11 @@ const front = [
     new TextRun({ text: "Index Terms", bold: true, italics: true, size: 22 }), new TextRun({ text: "—", bold: true, size: 22 }),
     new TextRun({ text: "Encrypted file systems, authenticated encryption, AES-CTR, software testing, large language models, mutation testing.", size: 22 }),
   ] }),
-  new Paragraph({ children: [new PageBreak()] }),
+];
+const tocPages = [
   // Table of contents (author's addition). Word fills in the page numbers: see update_toc.ps1.
   new Paragraph({ alignment: AlignmentType.LEFT, spacing: { after: 200 }, children: [new TextRun({ text: "Table of Contents", bold: true, size: 32 })] }),
   new TableOfContents("Table of Contents", { hyperlink: true, headingStyleRange: "1-3" }),
-  new Paragraph({ children: [new PageBreak()] }),
 ];
 
 // ---------------------------------------------------------------- document
@@ -570,6 +570,10 @@ const numberingConfig = [{ reference: "bullets", levels: [{ level: 0, format: Le
 blocks.forEach((b, i) => {
   if (b.k === "ol") numberingConfig.push({ reference: `num${i}`, levels: [{ level: 0, format: LevelFormat.DECIMAL, text: "%1)", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 568, hanging: 284 } } } }] });
 });
+
+const PAGE = { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440, header: 708, footer: 708 } };
+const HEADER = () => new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: "Group 6 · SEFS: AI-Assisted versus Manual Test Generation", italics: true, size: 18, color: "555555" })] })] });
+const FOOTER = () => new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], size: 20 })] })] });
 
 const doc = new Document({
   creator: "Group 6", title: "AI-Assisted versus Manual Test Generation for a Secure Encrypted File System",
@@ -585,12 +589,13 @@ const doc = new Document({
     ],
   },
   numbering: { config: numberingConfig },
-  sections: [{
-    properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440, header: 708, footer: 708 } } },
-    headers: { default: new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: "Group 6 · SEFS: AI-Assisted versus Manual Test Generation", italics: true, size: 18, color: "555555" })] })] }) },
-    footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], size: 20 })] })] }) },
-    children: [...front, ...body],
-  }],
+  // Three sections: the cover page has no page number; the pages before the Introduction are
+  // numbered i, ii, iii ...; the Introduction starts again at 1.
+  sections: [
+    { properties: { page: PAGE }, footers: { default: new Footer({ children: [new Paragraph({ children: [] })] }) }, headers: { default: new Header({ children: [new Paragraph({ children: [] })] }) }, children: front },
+    { properties: { type: SectionType.NEXT_PAGE, page: { ...PAGE, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } } }, headers: { default: HEADER() }, footers: { default: FOOTER() }, children: tocPages },
+    { properties: { type: SectionType.NEXT_PAGE, page: { ...PAGE, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } } }, headers: { default: HEADER() }, footers: { default: FOOTER() }, children: body },
+  ],
 });
 
 Packer.toBuffer(doc).then((buf) => {
