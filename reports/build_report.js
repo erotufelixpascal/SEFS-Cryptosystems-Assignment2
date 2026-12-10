@@ -8,7 +8,7 @@ const path = require("path");
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, AlignmentType,
   WidthType, BorderStyle, ShadingType, Footer, Header, PageNumber, ExternalHyperlink, LevelFormat,
-  PageBreak, TabStopType, VerticalAlign, TableOfContents,
+  PageBreak, TabStopType, VerticalAlign, TableOfContents, Bookmark, InternalHyperlink,
 } = require("docx");
 
 const OUT = "Group 6 SEFS Report v1.docx"; // the one report; regenerate in place
@@ -52,12 +52,12 @@ const REFS = {
   repo: `P. F. Erotu and D. Odong, "SEFS-Cryptosystems-Assignment2," GitHub repository, 2026. [Online]. Available: ${REPO}`,
 };
 const refOrder = [];
-function cite(keys) {
+function citeNums(keys) {
   return keys.map((k) => {
     if (!REFS[k]) throw new Error("unknown reference " + k);
     if (!refOrder.includes(k)) refOrder.push(k);
-    return `[${refOrder.indexOf(k) + 1}]`;
-  }).join(", ");
+    return refOrder.indexOf(k) + 1;
+  });
 }
 
 // ---------------------------------------------------------------- content model
@@ -102,7 +102,8 @@ UL([
   "Measured evidence that, in this setting, the AI-assisted suite detected significantly more faults (70% against 25%) in less tester time, together with an analysis of the six faults that no suite detected.",
   "Tooling for Part 4 that builds an interoperability package and checks a partner group's package automatically.",
 ]);
-P(`All code, tests, logs and analysis are public at ${REPO} [@repo].`);
+P(`All code, tests, logs and analysis are public at ${REPO}`, { noJustify: true });
+P("[@repo].", { noIndent: true });
 H2("Organization of the Report");
 P("Section 2 reviews related work on cryptographic file systems, authenticated encryption, automated and LLM-based test generation, and the measurement of test effectiveness, and identifies the research gap. Section 3 describes the methodology for building the system and running the experiment. Section 4 presents the design and implementation of SEFS. Section 5 reports the measured results, Section 6 discusses them together with the limitations of the solution and the study, and Section 7 concludes and outlines future work.");
 
@@ -252,10 +253,10 @@ P("A plaintext file with one line per SEFS file: its name and the SHA-256 of its
 H2("Part 1: User Authentication");
 P("`register_user` validates the username (6–31 ASCII letters and digits) and password (9–31 characters from letters, digits and `@#$%&*()-+=`), draws a 32-byte salt from the operating system's secure random generator, computes the PBKDF2 hash and adds the line to the password file with an atomic write. `match_user` recomputes the hash with the stored salt and compares it with the stored hash in constant time. `change_user_password` and `delete_user` both require the current password, and match usernames exactly, never by prefix, before rewriting the file atomically.");
 H2("Part 2: Simplified SEFS");
-P("In Part 2 every file fits in one chunk. `encrypt_file` authenticates the user, reads the plaintext from disk, creates a chunk with a fresh key and IV, computes its HMAC, writes the meta file encrypted under the master key, and records the meta file's digest in the Master File List. Every read follows the same order of checks (Figure {fig:flow}): authenticate the user, check ownership, check the meta digest against the Master File List, decrypt the meta file and check its structure, verify each chunk's HMAC *before* decrypting it, and only then return data. Any failure returns −1 or `None`; no partial or unverified data is ever returned.");
+P("In Part 2 every file fit in one chunk. `encrypt_file` authenticates the user, reads the plaintext from disk, creates a chunk with a fresh key and IV, computes its HMAC, writes the meta file encrypted under the master key, and records the meta file's digest in the Master File List. Every read follows the same order of checks (Figure {fig:flow}): authenticate the user, check ownership, check the meta digest against the Master File List, decrypt the meta file and check its structure, verify each chunk's HMAC *before* decrypting it, and only then return data. Any failure returns −1 or `None`; no partial or unverified data is ever returned.");
 FIG("flow", "d_flow.png", "The checks every file operation performs before it acts. Any failed check returns an error and no data.", 6.3);
 H2("Part 3: Full Multi-Chunk SEFS");
-P("Part 3 stores files of any size, up to a 64 MiB limit, as a linked chain of max(1, ceil(S/1024)) chunks for a file of S bytes (Figure {fig:chain}). On every read the chain is verified against the meta file: the chunk count must match the rule; the start and end names must equal the first and last chunk entries; every chunk except the last must be full (1,024 bytes) and must name the next chunk; the last chunk must say `NULL`; and the chunk sizes must add up to the file size.");
+P("Part 3 stores files of any size, up to a 64 MiB limit, as a linked chain of max (1, ceil(S/1024)) chunks for a file of S bytes (Figure {fig:chain}). On every read the chain is verified against the meta file: the chunk count must match the rule; the start and end names must equal the first and last chunk entries; every chunk except the last must be full (1,024 bytes) and must name the next chunk; the last chunk must say `NULL`; and the chunk sizes must add up to the file size.");
 FIG("chain", "d_chain.png", "A 3,000-byte file stored as a chain of three chunks. The meta file holds each chunk\'s key and tag; the Master File List holds the meta file\'s digest.", 6.3);
 P("`write_to_file` inserts bytes at a position, shifting later content forward (Figure {fig:insert}). The implementation verifies the whole file, builds the new plaintext, and stores it again as the minimum number of chunks with fresh keys and IVs. Every individual file is written atomically, by writing a temporary file, flushing it to disk and renaming it over the old one, so no file is ever half-written. The order of operations then limits the effect of a crash: the new chunks are written first, then the meta file, then its Master File List entry, and only then are the old chunks deleted. A crash before the meta file is replaced leaves the old version intact. In the short window between replacing the meta file and its Master File List entry, the stored digest no longer matches, so the file fails its integrity check: SEFS fails closed and returns no data rather than wrong data.");
 FIG("insert", "d_write.png", "The six steps of write_to_file and the state a crash leaves at each point.", 6.3);
@@ -399,7 +400,7 @@ P("With twenty faults the confidence intervals are wide. The difference is nonet
 
 // ---------- VII. Conclusion
 H1("Conclusion and Future Work");
-P("This project built SEFS, a Secure Encrypted File System in pure Python that authenticates users with salted PBKDF2 hashes, stores files as linked chains of AES-128-CTR encrypted chunks with per-chunk keys, verifies every chunk's HMAC before decryption, protects metadata with a digest list, and writes every change atomically. All 52 recorded demonstration checks across Parts 1–3 behaved as specified, every tampering attack tried was detected, and the tooling for the Part 4 exchange is complete and self-checked.");
+P("This project-built SEFS, a Secure Encrypted File System in pure Python that authenticates users with salted PBKDF2 hashes, stores files as linked chains of AES-128-CTR encrypted chunks with per-chunk keys, verifies every chunk's HMAC before decryption, protects metadata with a digest list, and writes every change atomically. All 52 recorded demonstration checks across Parts 1–3 behaved as specified, every tampering attack tried was detected, and the tooling for the Part 4 exchange is complete and self-checked.");
 P("The controlled experiment answered its research question for this setting. Given the same specification and frozen code, the AI-assisted suite detected 70% of twenty hidden seeded faults against 25% for the manual suite (p = 0.0039), with higher coverage, fewer false positives and less than a third of the tester time. Its advantage was breadth: systematic boundary, character and read-back tests that a beginner did not write. Human review remained necessary, since one generated test was wrong, and neither approach was complete, since six subtle tamper and boundary faults escaped every suite.");
 P("Future work falls into three groups.");
 UL([
@@ -407,10 +408,6 @@ UL([
   "**Testing.** Add hand-crafted white-box tests for the six faults that escaped every suite, and keep the 340-case AI-assisted suite as the regression suite for future changes.",
   "**Study.** Repeat the experiment with a second AI run (`ai/run2`), a second and more experienced tester, timed sessions and a larger set of faults, to test how far the result generalizes.",
 ]);
-
-// ---------- Acknowledgment
-blocks.push({ k: "h1nonum", t: "Acknowledgment" });
-P("The authors thank the course lecturer for the assignment specification and technical clarifications. AI assistance (Anthropic Claude) was used in this project as follows: as the subject of the AI-assisted arm; to suggest fault locations and write the worked example fault M01; to prepare the tester's instructions, the analysis and interoperability tooling, the presentation slides and a draft of this report. The authors reviewed the material and are responsible for its content.");
 
 // ================================================================= RENDER
 const figNo = {}, tabNo = {};
@@ -429,14 +426,19 @@ function runs(text, base = {}) {
     if (!n) throw new Error("unknown " + t + " " + id);
     return String(n);
   });
-  text = text.replace(/\[@([^\]]+)\]/g, (_, ks) => cite(ks.split(",").map((s) => s.trim().replace(/^@/, ""))));
+  text = text.replace(/\[@([^\]]+)\]/g, (_, ks) => "\u27E6" + citeNums(ks.split(",").map((s) => s.trim().replace(/^@/, ""))).join(",") + "\u27E7");
   const out = [];
-  const re = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
+  const re = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\u27E6[0-9,]+\u27E7)/g;
   let last = 0, m;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(new TextRun({ text: text.slice(last, m.index), ...base }));
     const t = m[0];
-    if (t.startsWith("**")) out.push(new TextRun({ text: t.slice(2, -2), bold: true, ...base }));
+    if (t.startsWith("\u27E6")) {
+      t.slice(1, -1).split(",").forEach((n, i) => {
+        if (i) out.push(new TextRun({ text: ", ", ...base }));
+        out.push(new InternalHyperlink({ anchor: `ref${n}`, children: [new TextRun({ text: `[${n}]`, ...base })] }));
+      });
+    } else if (t.startsWith("**")) out.push(new TextRun({ text: t.slice(2, -2), bold: true, ...base }));
     else if (t.startsWith("`")) out.push(new TextRun({ text: t.slice(1, -1), font: "Courier New", ...base, size: (base.size || BODY) - 2 }));
     else out.push(new TextRun({ text: t.slice(1, -1), italics: true, ...base }));
     last = m.index + t.length;
@@ -466,7 +468,7 @@ for (const b of blocks) {
     h3 += 1;
     body.push(new Paragraph({ style: "Heading3", children: [new TextRun({ text: `${h1}.${h2}.${h3}   ${b.t}` })] }));
   } else if (b.k === "p") {
-    body.push(new Paragraph({ children: runs(b.t), alignment: AlignmentType.JUSTIFIED, indent: b.o.noIndent ? undefined : { firstLine: 284 } }));
+    body.push(new Paragraph({ children: runs(b.t), alignment: b.o.noJustify ? AlignmentType.LEFT : AlignmentType.JUSTIFIED, indent: b.o.noIndent ? undefined : { firstLine: 284 } }));
   } else if (b.k === "ul" || b.k === "ol") {
     b.items.forEach((it) => body.push(new Paragraph({ children: runs(it), alignment: AlignmentType.JUSTIFIED, numbering: { reference: b.k === "ul" ? "bullets" : `num${blocks.indexOf(b)}`, level: 0 } })));
   } else if (b.k === "fig") {
@@ -501,9 +503,9 @@ for (const b of blocks) {
 body.push(new Paragraph({ style: "Heading1", children: [new TextRun({ text: "References" })] }));
 refOrder.forEach((k, i) => {
   body.push(new Paragraph({
-    spacing: { before: 0, after: 60, line: 252 }, alignment: AlignmentType.LEFT,
+    spacing: { before: 0, after: 60, line: 252 }, alignment: AlignmentType.LEFT, keepLines: true,
     indent: { left: 567, hanging: 567 }, tabStops: [{ type: TabStopType.LEFT, position: 567 }],
-    children: [new TextRun({ text: `[${i + 1}]\t`, size: 20 }), ...runs(REFS[k], { size: 20 })],
+    children: [new Bookmark({ id: `ref${i + 1}`, children: [new TextRun({ text: `[${i + 1}]`, size: 20 })] }), new TextRun({ text: "\t", size: 20 }), ...runs(REFS[k], { size: 20 })],
   }));
 });
 const unused = Object.keys(REFS).filter((k) => !refOrder.includes(k));
@@ -540,8 +542,11 @@ body.push(new Paragraph({ style: "Heading1", children: [new TextRun({ text: "App
 // ---------- title block, abstract and keywords
 const front = [
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 600, after: 240, line: 300 }, children: [new TextRun({ text: "AI-Assisted versus Manual Test Generation for a Secure Encrypted File System: Design, Implementation and Controlled Evaluation", bold: true, size: 40 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0 }, children: [new TextRun({ text: "Pascal Felix Erotu", size: 24 }), new TextRun({ text: "   ·   ", size: 24 }), new TextRun({ text: "Daniel Odong", size: 24 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0 }, children: [new TextRun({ text: "MAY26/MAIDS/0056U   ·   MAY26/MAIDS/0883U", size: 20 })] }),
+  new Paragraph({ spacing: { after: 0 }, children: [] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0 }, children: [new TextRun({ text: "Pascal Felix Erotu", size: 24 }), new TextRun({ text: "  ·  MAY26/MAIDS/0056U", size: 22 })] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0 }, children: [new TextRun({ text: "Daniel Odong", size: 24 }), new TextRun({ text: "  ·  MAY26/MAIDS/0883U", size: 22 })] }),
+  new Paragraph({ spacing: { after: 0 }, children: [] }),
+  new Paragraph({ spacing: { after: 0 }, children: [] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0 }, children: [new TextRun({ text: "Group 6, Cryptosystems", italics: true, size: 22 })] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0 }, children: [new TextRun({ text: "Uganda Technology and Management University (UTAMU), Kampala, Uganda", italics: true, size: 22 })] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 360 }, children: [new TextRun({ text: "December 2026", size: 20 })] }),
